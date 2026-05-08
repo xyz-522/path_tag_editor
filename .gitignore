@@ -11,3 +11,7 @@ compile_commands.json
 # macos cache 
 .DS_Store
 
+# other cache 
+.cache
+
+
