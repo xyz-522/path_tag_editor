@@ -1,0 +1,13 @@
+# xmake cache
+.xmake/
+build/
+
+# compile commands 
+compile_commands.json
+
+# vs code 
+.vscode
+
+# macos cache 
+.DS_Store
+
