@@ -4,4 +4,14 @@ set_xmakever("2.8.9")
 set_languages("c++20")
 add_rules("mode.debug", "mode.release")
 
-includes("config", "path_object", "tui", "main")
+if (is_plat("windows")) then 
+add_defines("PTE_PLATFORM_WINDOWS")
+elseif is_plat("macosx") then 
+add_defines("PTE_PLATFORM_MACOSX")
+elseif is_plat("linux") then 
+add_defines("PTE_PLATFORM_LINUX")
+else 
+add_defines("PTE_PLATFORM_UNKNOWN")
+end
+
+includes("platform", "config", "path_object", "tui", "main")
