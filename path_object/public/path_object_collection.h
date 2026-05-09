@@ -27,13 +27,16 @@ public:
 public:
     std::weak_ptr<path_object> get_path_object(const std::filesystem::path& path) const;
     std::vector<std::weak_ptr<path_object>> filter_path_objects(
-        const filter_func_type& filter_func,
+        const filter_func_type& filter_func = [](const std::shared_ptr<path_object>&) { return true; },
         const sort_func_type& sort_func = [](const std::weak_ptr<path_object>&, const std::weak_ptr<path_object>&)
         { return true; }) const;
 
 public:
     bool has_any_dirty_path_object_editable_info() const;
     bool apply_all_path_object_editable_info(std::string* error_msg);
+
+public:
+    std::unordered_map<std::filesystem::path, std::shared_ptr<path_object>>& get_path_object_map();
 
 protected:
     std::unordered_map<std::filesystem::path, std::shared_ptr<path_object>> _path_object_map;

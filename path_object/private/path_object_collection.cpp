@@ -68,7 +68,13 @@ bool path_object_collection::apply_all_path_object_editable_info(std::string* er
         result &= path_object->apply_editable_info(error_msg);
     }
 
-    return result;;
+    return result;
+    ;
+}
+
+std::unordered_map<std::filesystem::path, std::shared_ptr<path_object>>& path_object_collection::get_path_object_map()
+{
+    return _path_object_map;
 }
 
 } // namespace path_tag_editor
