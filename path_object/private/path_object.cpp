@@ -24,15 +24,24 @@ bool path_object::apply_editable_info(std::string* error_msg)
         return true;
     }
 
+    const std::filesystem::path new_path = _raw_path.parent_path() / _editable_info.get_full_base_name();
     try
     {
-        const std::filesystem::path new_path = _raw_path.parent_path() / _editable_info.get_full_base_name();
+
+        if (!std::filesystem::exists(_raw_path))
+        {
+            if (error_msg)
+            {
+                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() + ": raw path not exist: " + _raw_path.string() + "\n";
+            }
+            return false;
+        }
 
         if (std::filesystem::exists(new_path) && new_path != _raw_path)
         {
             if (error_msg)
             {
-                *error_msg = "path already exists.";
+                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() + ": path already exists: " + new_path.string() + "\n";
             }
             return false;
         }
@@ -47,7 +56,7 @@ bool path_object::apply_editable_info(std::string* error_msg)
     {
         if (error_msg)
         {
-            *error_msg = "unknown error.";
+            *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() + ": unknown error.\n";
         }
         return false;
     }
