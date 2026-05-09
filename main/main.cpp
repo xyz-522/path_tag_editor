@@ -35,5 +35,10 @@ int main()
 
     std::cout << "is dirty: " << path_object->is_editable_info_dirty() << std::endl;
 
+    path_object->apply_editable_info();
+
+    std::cout << "is dirty: " << path_object->is_editable_info_dirty() << std::endl;
+
+
     return 0;
 }

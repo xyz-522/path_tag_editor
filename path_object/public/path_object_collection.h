@@ -20,12 +20,10 @@ public:
 
 public:
     void add_path(const std::filesystem::path& path);
-    void remove_path(const std::filesystem::path& path);
-    bool path_exists(const std::filesystem::path& path) const;
+    void remove(const std::shared_ptr<path_object>& path_object);
     void clear_paths();
 
 public:
-    std::weak_ptr<path_object> get_path_object(const std::filesystem::path& path) const;
     std::vector<std::weak_ptr<path_object>> filter_path_objects(
         const filter_func_type& filter_func = [](const std::shared_ptr<path_object>&) { return true; },
         const sort_func_type& sort_func = [](const std::weak_ptr<path_object>&, const std::weak_ptr<path_object>&)
@@ -36,10 +34,10 @@ public:
     bool apply_all_path_object_editable_info(std::string* error_msg);
 
 public:
-    std::unordered_map<std::filesystem::path, std::shared_ptr<path_object>>& get_path_object_map();
+    std::unordered_set<std::shared_ptr<path_object>>& get_path_objects();
 
 protected:
-    std::unordered_map<std::filesystem::path, std::shared_ptr<path_object>> _path_object_map;
+    std::unordered_set<std::shared_ptr<path_object>> _path_objects;
 };
 
 } // namespace path_tag_editor
