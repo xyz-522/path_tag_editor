@@ -156,10 +156,13 @@ void path_tag_editor_tui::start_tui()
                            return false;
                        });
 
-        Component log_buffer_scroll_interactive_maybe =
-            Maybe(log_buffer_scroll_interactive, [this]() { return log_buffer_expanded; });
+        Component log_buffer_scroll_interactive_with_filler =
+            Container::Vertical({Renderer([]() { return filler(); }), log_buffer_scroll_interactive | clear_under});
 
-        return Container::Vertical({Renderer([]() { return filler(); }), log_buffer_scroll_interactive_maybe});
+        Component log_buffer_scroll_interactive_with_filler_maybe =
+            Maybe(log_buffer_scroll_interactive_with_filler, [this]() { return log_buffer_expanded; });
+
+        return log_buffer_scroll_interactive_with_filler_maybe;
     }();
 
     Component log_buffer_mini = [this]()
@@ -224,12 +227,20 @@ void path_tag_editor_tui::start_tui()
         return log_buffer_mini_with_clear_button;
     }();
 
-    Component ggg = Container::Vertical({log_buffer | flex, log_buffer_mini});
+    Component workspace = Renderer(
+        []()
+        {
+            return text("Workspacesaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+                        "ddd") |
+                   center | borderLight | flex;
+        });
 
-    Component root_renderer = Renderer(ggg, [&]() { return ggg->Render(); });
+    Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
+
+    Component tui_root = Container::Vertical({workspace_with_log_buffer | flex, log_buffer_mini});
 
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
-    screen.Loop(root_renderer);
+    screen.Loop(tui_root);
 }
 
 } // namespace path_tag_editor
