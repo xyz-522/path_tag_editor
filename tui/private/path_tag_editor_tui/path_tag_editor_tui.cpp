@@ -1,9 +1,14 @@
 #include "path_tag_editor_tui/path_tag_editor_tui.h"
 
+#include "ftxui/component/component.hpp"
+#include "ftxui/component/component_base.hpp"
+#include "ftxui/component/mouse.hpp"
+#include "ftxui/component/screen_interactive.hpp"
 #include "ftxui/dom/elements.hpp"
-#include "ftxui/screen/screen.hpp"
 
-#include <iostream>
+#include <algorithm>
+#include <string>
+#include <vector>
 
 namespace path_tag_editor
 {
@@ -12,15 +17,211 @@ void path_tag_editor_tui::test()
 {
     using namespace ftxui;
 
-    Element document = hbox({
-        text("left") | border,
-        text("middle") | border | flex,
-        text("right") | border,
-    });
+    auto screen = ScreenInteractive::Fullscreen();
+    screen.TrackMouse(true); // 关键：接收鼠标事件，否则滚轮无效
 
-    auto screen = Screen::Create(Dimension::Full(), Dimension::Fit(document));
-    Render(screen, document);
-    screen.Print();
+    // 1. 准备内容
+    Elements lines;
+    for (int i = 0; i < 100; ++i)
+    {
+        lines.push_back(text("Line " + std::to_string(i + 1)));
+    }
+    auto content = vbox(lines);
+
+    // 2. 创建滚动组件（双参数Renderer）
+    auto scroll_component = Renderer([&] { return content; });
+
+    float y = 0.5;
+
+    // 4. 最终渲染器
+    auto final_renderer = Renderer(
+        scroll_component,
+        [&] { return scroll_component->Render() | focusPositionRelative(0, y) | vscroll_indicator | yframe | border; });
+
+    //     auto ttt = CatchEvent(final_renderer, [](Event event) {
+
+    // });
+
+    // 6. 启动主循环
+    screen.Loop(final_renderer);
+}
+
+void path_tag_editor_tui::start_tui()
+{
+    using namespace ftxui;
+
+    logs.emplace_back("Valty &&Val...1");
+    logs.emplace_back("Valty &&Val...2");
+    logs.emplace_back("Valty &&Val...3");
+    logs.emplace_back("Valty &&Val...4");
+    logs.emplace_back("Valty &&Val...5");
+    logs.emplace_back("Valty &&Val...6");
+    logs.emplace_back("Valty &&Val...7");
+    logs.emplace_back("Valty &&Val...8");
+    logs.emplace_back("Valty &&Val...asd");
+    logs.emplace_back("Valty &&Val...asdddd");
+    logs.emplace_back("Valty &&Val...wwqewqeq");
+    logs.emplace_back("Valty &&Val...cxvxcv");
+    logs.emplace_back("Valty &&Val...1");
+    logs.emplace_back("Valty &&Val...2");
+    logs.emplace_back("Valty &&Val...3");
+    logs.emplace_back("Valty &&Val...4");
+    logs.emplace_back("Valty &&Val...5");
+    logs.emplace_back("Valty &&Val...6");
+    logs.emplace_back("Valty &&Val...7");
+    logs.emplace_back("Valty &&Val...8");
+    logs.emplace_back("Valty &&Val...asd");
+    logs.emplace_back("Valty &&Val...asdddd");
+    logs.emplace_back("Valty &&Val...wwqewqeq");
+    logs.emplace_back("Valty &&Val...cxvxcv");
+    logs.emplace_back("Valty &&Val...1");
+    logs.emplace_back("Valty &&Val...2");
+    logs.emplace_back("Valty &&Val...3");
+    logs.emplace_back("Valty &&Val...4");
+    logs.emplace_back("Valty &&Val...5");
+    logs.emplace_back("Valty &&Val...6");
+    logs.emplace_back("Valty &&Val...7");
+    logs.emplace_back("Valty &&Val...8");
+    logs.emplace_back("Valty &&Val...asd");
+    logs.emplace_back("Valty &&Val...asdddd");
+    logs.emplace_back("Valty &&Val...wwqewqeq");
+    logs.emplace_back("Valty &&Val...cxvxcv");
+    logs.emplace_back("Valty &&Val...1");
+    logs.emplace_back("Valty &&Val...2");
+    logs.emplace_back("Valty &&Val...3");
+    logs.emplace_back("Valty &&Val...4");
+    logs.emplace_back("Valty &&Val...5");
+    logs.emplace_back("Valty &&Val...6");
+    logs.emplace_back("Valty &&Val...7");
+    logs.emplace_back("Valty &&Val...8");
+    logs.emplace_back("Valty &&Val...asd");
+    logs.emplace_back("Valty &&Val...asdddd");
+    logs.emplace_back("Valty &&Val...wwqewqeq");
+    logs.emplace_back("Valty &&Val...cxvxcv");
+
+    Component log_buffer = [this]()
+    {
+        Component log_buffer = Renderer(
+            [this]()
+            {
+                Elements log_text_elements;
+                for (const std::string& log_str : logs)
+                {
+                    log_text_elements.emplace_back(text(log_str) | xflex);
+                }
+
+                return vbox(log_text_elements) | xflex;
+            });
+
+        Component log_buffer_scroll = Renderer(
+            log_buffer,
+            [this, log_buffer]()
+            {
+                return vbox({filler(), log_buffer->Render() | focusPositionRelative(0, log_buffer_focus_pos_relative) |
+                                           vscroll_indicator | yframe | borderLight | xflex |
+                                           size(ftxui::HEIGHT, ftxui::LESS_THAN, log_buffer_height)});
+            });
+
+        Component log_buffer_scroll_hoverable =
+            Hoverable(log_buffer_scroll, [this](bool hovered) { log_buffer_hovered = hovered; });
+
+        Component log_buffer_scroll_interactive = CatchEvent(
+            log_buffer_scroll_hoverable,
+            [this](Event event)
+            {
+                if (log_buffer_hovered)
+                {
+                    if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
+                    {
+                        if (event.mouse().button == Mouse::WheelUp)
+                        {
+                            log_buffer_focus_pos_relative =
+                                std::clamp(log_buffer_focus_pos_relative -
+                                               (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
+                                           0.f, 1.f);
+
+                            return true;
+                        }
+                        if (event.mouse().button == Mouse::WheelDown)
+                        {
+                            log_buffer_focus_pos_relative =
+                                std::clamp(log_buffer_focus_pos_relative +
+                                               (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
+                                           0.f, 1.f);
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            });
+
+        Component log_buffer_scroll_interactive_maybe =
+            Maybe(log_buffer_scroll_interactive, [this]() { return log_buffer_expanded; });
+        return log_buffer_scroll_interactive_maybe;
+    }();
+
+    Component log_buffer_mini = [this]()
+    {
+        // === BUFFER ===
+        Component log_buffer_mini =
+            Renderer([this]() { return text(logs.empty() ? "" : logs.back()) | borderLight | xflex; });
+
+        Component log_buffer_mini_hoverable =
+            Hoverable(log_buffer_mini, [this](bool hovered) { log_buffer_mini_hovered = hovered; });
+
+        Component log_buffer_mini_interactive = CatchEvent(
+            log_buffer_mini_hoverable,
+            [this](Event event)
+            {
+                if (!log_buffer_mini_hovered)
+                {
+                    return false;
+                }
+
+                if (event.is_mouse() && event.mouse().button == Mouse::Left && event.mouse().motion == Mouse::Pressed)
+                {
+                    log_buffer_expanded = !log_buffer_expanded;
+                    return true;
+                }
+                return false;
+            });
+
+        // === CLEAR BUTTON ===
+        Component log_buffer_clear_button = Renderer([]() { return text("Clear Logs") | borderLight; });
+
+        Component log_buffer_clear_button_hoverable =
+            Hoverable(log_buffer_clear_button, [this](bool hovered) { log_buffer_clear_button_hovered = hovered; });
+
+        Component log_buffer_clear_button_interactive = CatchEvent(
+            log_buffer_clear_button_hoverable,
+            [this](Event event)
+            {
+                if (!log_buffer_clear_button_hovered)
+                {
+                    return false;
+                }
+
+                if (event.is_mouse() && event.mouse().button == Mouse::Left && event.mouse().motion == Mouse::Pressed)
+                {
+                    logs.clear();
+                    return true;
+                }
+                return false;
+            });
+
+        // === LOG BUFFER MINI WITH CLEAR BUTTON ===
+        Component log_buffer_mini_with_clear_button =
+            Container::Horizontal({log_buffer_mini_interactive, log_buffer_clear_button_interactive});
+
+        return log_buffer_mini_with_clear_button;
+    }();
+
+    Component ggg = Container::Vertical({log_buffer | flex, log_buffer_mini});
+
+    Component root_renderer = Renderer(ggg, [&]() { return ggg->Render(); });
+
+    ScreenInteractive screen = ScreenInteractive::Fullscreen();
+    screen.Loop(root_renderer);
 }
 
 } // namespace path_tag_editor
