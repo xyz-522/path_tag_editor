@@ -14,6 +14,9 @@ public:
     void start_tui();
     void test();
 
+protected:
+    void _update_path_object_filter();
+
     // === SHARED ===
 protected:
     std::shared_ptr<config> _config = {};
@@ -35,6 +38,11 @@ protected:
 protected:
     bool log_buffer_mini_hovered = false;
     bool log_buffer_clear_button_hovered = false;
+
+    // === FILE LIST FILTER ===
+protected:
+    std::string _file_list_filter_string = {};
+    int sort_toggle_index = 0;
 
     // === FILE LIST ===
 protected:
