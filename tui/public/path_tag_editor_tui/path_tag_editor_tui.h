@@ -16,6 +16,7 @@ public:
 
 protected:
     void _update_path_object_filter();
+    void _update_tag_filter();
 
     // === SHARED ===
 protected:
@@ -37,6 +38,9 @@ protected:
     // === LOG BUFFER MINI ===
 protected:
     bool log_buffer_mini_hovered = false;
+
+    // === LOG CLEAR BUTTON ===
+protected:
     bool log_buffer_clear_button_hovered = false;
 
     // === FILE LIST FILTER ===
@@ -49,6 +53,11 @@ protected:
     std::vector<std::string> _file_list_entries = {};
     int _file_list_selected_index = 0;
     std::weak_ptr<path_object> _file_list_selected_path_object = {};
+    int _file_list_split_size = 40;
+
+    // === EDIT TAB ===
+protected:
+    int _tab_index = 0;
 };
 
 } // namespace path_tag_editor

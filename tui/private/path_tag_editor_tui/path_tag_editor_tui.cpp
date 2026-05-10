@@ -6,11 +6,14 @@
 #include "ftxui/component/mouse.hpp"
 #include "ftxui/component/screen_interactive.hpp"
 #include "ftxui/dom/elements.hpp"
+#include "ftxui/dom/table.hpp"
 #include "ftxui/util/ref.hpp"
 #include "path_object_collection.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -54,9 +57,19 @@ void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
 
+    // std::system("start E:/8__CLUSTER/A0A01F269B40A25857B0224E53E7AFC6__Sticker.jpg");
+
     _config = std::make_shared<config>();
     _path_object_collection = std::make_shared<path_object_collection>();
 
+    _update_path_object_filter();
+    _update_tag_filter();
+
+    _path_object_collection->add_path("./123.jpg");
+    _path_object_collection->add_path("./234.jpg");
+    _path_object_collection->add_path("./345.jpg");
+    _path_object_collection->add_path("./456.jpg");
+    _path_object_collection->add_path("./567.jpg");
     _path_object_collection->add_path("./123.jpg");
     _path_object_collection->add_path("./234.jpg");
     _path_object_collection->add_path("./345.jpg");
@@ -232,7 +245,11 @@ void path_tag_editor_tui::start_tui()
                            return false;
                        });
 
-        // === CLEAR BUTTON ===
+        return log_buffer_mini_interactive;
+    }();
+
+    Component log_clear_button = [this]()
+    {
         Component log_buffer_clear_button = Renderer([]() { return text("Clear Logs") | borderLight; });
 
         Component log_buffer_clear_button_hoverable =
@@ -258,12 +275,10 @@ void path_tag_editor_tui::start_tui()
                            return false;
                        });
 
-        // === LOG BUFFER MINI WITH CLEAR BUTTON ===
-        Component log_buffer_mini_with_clear_button =
-            Container::Horizontal({log_buffer_mini_interactive, log_buffer_clear_button_interactive});
-
-        return log_buffer_mini_with_clear_button;
+        return log_buffer_clear_button_interactive;
     }();
+
+    Component log_buffer_mini_with_clear_button = Container::Horizontal({log_buffer_mini, log_clear_button});
 
     Component file_list_filter = [this]()
     {
@@ -304,16 +319,75 @@ void path_tag_editor_tui::start_tui()
 
         Component file_list_menu = Menu(file_list_menu_option);
 
-        return file_list_menu | flex;
+        Component file_list_menu_scroll =
+            Renderer(file_list_menu,
+                     [this, file_list_menu]()
+                     {
+                         return file_list_menu->Render() | flex |
+                                focusPositionRelative(0, _file_list_entries.size() > 0
+                                                             ? static_cast<float>(_file_list_selected_index) /
+                                                                   static_cast<float>(_file_list_entries.size())
+                                                             : 0.f) |
+                                vscroll_indicator | yframe;
+                     });
+
+        return file_list_menu_scroll;
     }();
 
     Component file_list_with_filter = Container::Vertical({file_list_filter, file_list});
 
-    Component workspace = file_list_with_filter | borderLight;
+#warning make file panels
+    Component edit_tab = [this]()
+    {
+        Component raw_info = Renderer(
+            [this]()
+            {
+                if (_file_list_selected_path_object.expired())
+                {
+                    return text("No file selected");
+                }
+                else
+                {
+                    std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                    Table raw_info_table = Table({
+                        {"Path: ",           po->get_raw_path().string()                    },
+                        {"Full Base Name: ", po->get_raw_info().get_full_base_name()        },
+                        {"Base Name: ",      po->get_raw_info().get_base_name()             },
+                        {"Name Section: ",   po->get_raw_info().get_name_section()          },
+                        {"Tag Section: ",    po->get_raw_info().get_tag_section()           },
+                        {"Extension: ",      po->get_raw_info().get_extension()             },
+                        {"Dirty: ",          po->is_editable_info_dirty() ? "TRUE" : "FALSE"},
+                    });
+
+                    raw_info_table.SelectColumn(0).DecorateCells(bold);
+
+                    return raw_info_table.Render();
+                }
+            });
+
+        return raw_info;
+    }();
+    Component a2 = Button("affd", []() {});
+    Component a3 = Button("aqweqwed", []() {});
+
+    Component tab = [this, edit_tab, a2, a3]()
+    {
+        Component tab_toggle = Toggle(ConstStringListRef({"Edit", "Files", "Console"}), &_tab_index);
+
+        Component tab = Container::Tab({edit_tab | flex, a2 | flex, a3 | flex}, &_tab_index);
+
+        return Container::Vertical({tab_toggle, Renderer([]() { return separator(); }), tab}) | flex;
+    }();
+
+    Component fff = Renderer([]() { return text("fff"); });
+    Component ggg = Renderer([]() { return text("fsdfsf"); });
+    int t = 50;
+    Component workspace =
+        ResizableSplitLeft(file_list_with_filter, ResizableSplitTop(tab, fff, &t), &_file_list_split_size);
 
     Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
 
-    Component tui_root = Container::Vertical({workspace_with_log_buffer | flex, log_buffer_mini});
+    Component tui_root = Container::Vertical({workspace_with_log_buffer | flex, log_buffer_mini_with_clear_button});
 
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
     screen.Loop(tui_root);
@@ -403,5 +477,7 @@ void path_tag_editor_tui::_update_path_object_filter()
         _file_list_selected_path_object = {};
     }
 }
+
+void path_tag_editor_tui::_update_tag_filter() {}
 
 } // namespace path_tag_editor
