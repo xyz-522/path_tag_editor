@@ -113,14 +113,14 @@ void path_tag_editor_tui::start_tui()
                 return vbox(log_text_elements) | xflex;
             });
 
-        Component log_buffer_scroll = Renderer(
-            log_buffer,
-            [this, log_buffer]()
-            {
-                return vbox({filler(), log_buffer->Render() | focusPositionRelative(0, log_buffer_focus_pos_relative) |
-                                           vscroll_indicator | yframe | borderLight | xflex |
-                                           size(ftxui::HEIGHT, ftxui::LESS_THAN, log_buffer_height)});
-            });
+        Component log_buffer_scroll = Renderer(log_buffer,
+                                               [this, log_buffer]()
+                                               {
+                                                   return log_buffer->Render() |
+                                                          focusPositionRelative(0, log_buffer_focus_pos_relative) |
+                                                          vscroll_indicator | yframe | borderLight | xflex |
+                                                          size(ftxui::HEIGHT, ftxui::LESS_THAN, log_buffer_height);
+                                               });
 
         Component log_buffer_scroll_hoverable =
             Hoverable(log_buffer_scroll, [this](bool hovered) { log_buffer_hovered = hovered; });
@@ -157,7 +157,8 @@ void path_tag_editor_tui::start_tui()
 
         Component log_buffer_scroll_interactive_maybe =
             Maybe(log_buffer_scroll_interactive, [this]() { return log_buffer_expanded; });
-        return log_buffer_scroll_interactive_maybe;
+
+        return Container::Vertical({Renderer([]() { return filler(); }), log_buffer_scroll_interactive_maybe});
     }();
 
     Component log_buffer_mini = [this]()
