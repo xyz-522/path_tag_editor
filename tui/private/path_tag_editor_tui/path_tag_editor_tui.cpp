@@ -125,35 +125,36 @@ void path_tag_editor_tui::start_tui()
         Component log_buffer_scroll_hoverable =
             Hoverable(log_buffer_scroll, [this](bool hovered) { log_buffer_hovered = hovered; });
 
-        Component log_buffer_scroll_interactive = CatchEvent(
-            log_buffer_scroll_hoverable,
-            [this](Event event)
-            {
-                if (log_buffer_hovered)
-                {
-                    if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
-                    {
-                        if (event.mouse().button == Mouse::WheelUp)
-                        {
-                            log_buffer_focus_pos_relative =
-                                std::clamp(log_buffer_focus_pos_relative -
-                                               (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
-                                           0.f, 1.f);
+        Component log_buffer_scroll_interactive =
+            CatchEvent(log_buffer_scroll_hoverable,
+                       [this](Event event)
+                       {
+                           if (!log_buffer_hovered && log_buffer_expanded)
+                           {
+                               return false;
+                           }
 
-                            return true;
-                        }
-                        if (event.mouse().button == Mouse::WheelDown)
-                        {
-                            log_buffer_focus_pos_relative =
-                                std::clamp(log_buffer_focus_pos_relative +
-                                               (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
-                                           0.f, 1.f);
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            });
+                           if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
+                           {
+                               if (event.mouse().button == Mouse::WheelUp)
+                               {
+                                   log_buffer_focus_pos_relative =
+                                       std::clamp(log_buffer_focus_pos_relative -
+                                                      (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
+                                                  0.f, 1.f);
+                               }
+                               else if (event.mouse().button == Mouse::WheelDown)
+                               {
+                                   log_buffer_focus_pos_relative =
+                                       std::clamp(log_buffer_focus_pos_relative +
+                                                      (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
+                                                  0.f, 1.f);
+                               }
+                               return true;
+                           }
+
+                           return false;
+                       });
 
         Component log_buffer_scroll_interactive_maybe =
             Maybe(log_buffer_scroll_interactive, [this]() { return log_buffer_expanded; });
@@ -170,22 +171,25 @@ void path_tag_editor_tui::start_tui()
         Component log_buffer_mini_hoverable =
             Hoverable(log_buffer_mini, [this](bool hovered) { log_buffer_mini_hovered = hovered; });
 
-        Component log_buffer_mini_interactive = CatchEvent(
-            log_buffer_mini_hoverable,
-            [this](Event event)
-            {
-                if (!log_buffer_mini_hovered)
-                {
-                    return false;
-                }
+        Component log_buffer_mini_interactive =
+            CatchEvent(log_buffer_mini_hoverable,
+                       [this](Event event)
+                       {
+                           if (!log_buffer_mini_hovered)
+                           {
+                               return false;
+                           }
 
-                if (event.is_mouse() && event.mouse().button == Mouse::Left && event.mouse().motion == Mouse::Pressed)
-                {
-                    log_buffer_expanded = !log_buffer_expanded;
-                    return true;
-                }
-                return false;
-            });
+                           if (event.is_mouse() && event.mouse().motion == Mouse::Pressed)
+                           {
+                               if (event.mouse().button == Mouse::Left)
+                               {
+                                   log_buffer_expanded = !log_buffer_expanded;
+                               }
+                               return true;
+                           }
+                           return false;
+                       });
 
         // === CLEAR BUTTON ===
         Component log_buffer_clear_button = Renderer([]() { return text("Clear Logs") | borderLight; });
@@ -193,22 +197,25 @@ void path_tag_editor_tui::start_tui()
         Component log_buffer_clear_button_hoverable =
             Hoverable(log_buffer_clear_button, [this](bool hovered) { log_buffer_clear_button_hovered = hovered; });
 
-        Component log_buffer_clear_button_interactive = CatchEvent(
-            log_buffer_clear_button_hoverable,
-            [this](Event event)
-            {
-                if (!log_buffer_clear_button_hovered)
-                {
-                    return false;
-                }
+        Component log_buffer_clear_button_interactive =
+            CatchEvent(log_buffer_clear_button_hoverable,
+                       [this](Event event)
+                       {
+                           if (!log_buffer_clear_button_hovered)
+                           {
+                               return false;
+                           }
 
-                if (event.is_mouse() && event.mouse().button == Mouse::Left && event.mouse().motion == Mouse::Pressed)
-                {
-                    logs.clear();
-                    return true;
-                }
-                return false;
-            });
+                           if (event.is_mouse() && event.mouse().motion == Mouse::Pressed)
+                           {
+                               if (event.mouse().button == Mouse::Left)
+                               {
+                                   logs.clear();
+                               }
+                               return true;
+                           }
+                           return false;
+                       });
 
         // === LOG BUFFER MINI WITH CLEAR BUTTON ===
         Component log_buffer_mini_with_clear_button =
