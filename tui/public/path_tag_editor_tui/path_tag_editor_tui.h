@@ -1,6 +1,10 @@
 #pragma once
 
+#include "config.h"
 #include "ftxui/screen/screen.hpp"
+#include "path_object.h"
+#include "path_object_collection.h"
+#include <memory>
 namespace path_tag_editor
 {
 
@@ -12,7 +16,12 @@ public:
 
     // === SHARED ===
 protected:
-    std::vector<std::string> logs;
+    std::shared_ptr<config> _config = {};
+    std::shared_ptr<path_object_collection> _path_object_collection = {};
+
+protected:
+    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
+    std::vector<std::string> _logs = {};
 
     // === LOG BUFFER ===
 protected:
@@ -26,6 +35,12 @@ protected:
 protected:
     bool log_buffer_mini_hovered = false;
     bool log_buffer_clear_button_hovered = false;
+
+    // === FILE LIST ===
+protected:
+    std::vector<std::string> _file_list_entries = {};
+    int _file_list_selected_index = 0;
+    std::weak_ptr<path_object> _file_list_selected_path_object = {};
 };
 
 } // namespace path_tag_editor

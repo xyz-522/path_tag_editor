@@ -2,9 +2,11 @@
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/component/component_base.hpp"
+#include "ftxui/component/component_options.hpp"
 #include "ftxui/component/mouse.hpp"
 #include "ftxui/component/screen_interactive.hpp"
 #include "ftxui/dom/elements.hpp"
+#include "ftxui/util/ref.hpp"
 
 #include <algorithm>
 #include <string>
@@ -50,54 +52,77 @@ void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
 
-    logs.emplace_back("Valty &&Val...1");
-    logs.emplace_back("Valty &&Val...2");
-    logs.emplace_back("Valty &&Val...3");
-    logs.emplace_back("Valty &&Val...4");
-    logs.emplace_back("Valty &&Val...5");
-    logs.emplace_back("Valty &&Val...6");
-    logs.emplace_back("Valty &&Val...7");
-    logs.emplace_back("Valty &&Val...8");
-    logs.emplace_back("Valty &&Val...asd");
-    logs.emplace_back("Valty &&Val...asdddd");
-    logs.emplace_back("Valty &&Val...wwqewqeq");
-    logs.emplace_back("Valty &&Val...cxvxcv");
-    logs.emplace_back("Valty &&Val...1");
-    logs.emplace_back("Valty &&Val...2");
-    logs.emplace_back("Valty &&Val...3");
-    logs.emplace_back("Valty &&Val...4");
-    logs.emplace_back("Valty &&Val...5");
-    logs.emplace_back("Valty &&Val...6");
-    logs.emplace_back("Valty &&Val...7");
-    logs.emplace_back("Valty &&Val...8");
-    logs.emplace_back("Valty &&Val...asd");
-    logs.emplace_back("Valty &&Val...asdddd");
-    logs.emplace_back("Valty &&Val...wwqewqeq");
-    logs.emplace_back("Valty &&Val...cxvxcv");
-    logs.emplace_back("Valty &&Val...1");
-    logs.emplace_back("Valty &&Val...2");
-    logs.emplace_back("Valty &&Val...3");
-    logs.emplace_back("Valty &&Val...4");
-    logs.emplace_back("Valty &&Val...5");
-    logs.emplace_back("Valty &&Val...6");
-    logs.emplace_back("Valty &&Val...7");
-    logs.emplace_back("Valty &&Val...8");
-    logs.emplace_back("Valty &&Val...asd");
-    logs.emplace_back("Valty &&Val...asdddd");
-    logs.emplace_back("Valty &&Val...wwqewqeq");
-    logs.emplace_back("Valty &&Val...cxvxcv");
-    logs.emplace_back("Valty &&Val...1");
-    logs.emplace_back("Valty &&Val...2");
-    logs.emplace_back("Valty &&Val...3");
-    logs.emplace_back("Valty &&Val...4");
-    logs.emplace_back("Valty &&Val...5");
-    logs.emplace_back("Valty &&Val...6");
-    logs.emplace_back("Valty &&Val...7");
-    logs.emplace_back("Valty &&Val...8");
-    logs.emplace_back("Valty &&Val...asd");
-    logs.emplace_back("Valty &&Val...asdddd");
-    logs.emplace_back("Valty &&Val...wwqewqeq");
-    logs.emplace_back("Valty &&Val...cxvxcv");
+    _config = std::make_shared<config>();
+    _path_object_collection = std::make_shared<path_object_collection>();
+
+    _path_object_collection->add_path("./123.jpg");
+    _path_object_collection->add_path("./234.jpg");
+    _path_object_collection->add_path("./345.jpg");
+    _path_object_collection->add_path("./456.jpg");
+    _path_object_collection->add_path("./567.jpg");
+
+    _filtered_path_objects = _path_object_collection->filter_path_objects();
+
+    _file_list_entries.clear();
+    for (const std::weak_ptr<path_object>& po : _filtered_path_objects)
+    {
+        if (po.expired())
+        {
+            _file_list_entries.emplace_back("INVALID");
+            continue;
+        }
+
+        _file_list_entries.emplace_back(po.lock()->get_raw_info().get_full_base_name());
+    }
+
+    _logs.emplace_back("Valty &&Val...1");
+    _logs.emplace_back("Valty &&Val...2");
+    _logs.emplace_back("Valty &&Val...3");
+    _logs.emplace_back("Valty &&Val...4");
+    _logs.emplace_back("Valty &&Val...5");
+    _logs.emplace_back("Valty &&Val...6");
+    _logs.emplace_back("Valty &&Val...7");
+    _logs.emplace_back("Valty &&Val...8");
+    _logs.emplace_back("Valty &&Val...asd");
+    _logs.emplace_back("Valty &&Val...asdddd");
+    _logs.emplace_back("Valty &&Val...wwqewqeq");
+    _logs.emplace_back("Valty &&Val...cxvxcv");
+    _logs.emplace_back("Valty &&Val...1");
+    _logs.emplace_back("Valty &&Val...2");
+    _logs.emplace_back("Valty &&Val...3");
+    _logs.emplace_back("Valty &&Val...4");
+    _logs.emplace_back("Valty &&Val...5");
+    _logs.emplace_back("Valty &&Val...6");
+    _logs.emplace_back("Valty &&Val...7");
+    _logs.emplace_back("Valty &&Val...8");
+    _logs.emplace_back("Valty &&Val...asd");
+    _logs.emplace_back("Valty &&Val...asdddd");
+    _logs.emplace_back("Valty &&Val...wwqewqeq");
+    _logs.emplace_back("Valty &&Val...cxvxcv");
+    _logs.emplace_back("Valty &&Val...1");
+    _logs.emplace_back("Valty &&Val...2");
+    _logs.emplace_back("Valty &&Val...3");
+    _logs.emplace_back("Valty &&Val...4");
+    _logs.emplace_back("Valty &&Val...5");
+    _logs.emplace_back("Valty &&Val...6");
+    _logs.emplace_back("Valty &&Val...7");
+    _logs.emplace_back("Valty &&Val...8");
+    _logs.emplace_back("Valty &&Val...asd");
+    _logs.emplace_back("Valty &&Val...asdddd");
+    _logs.emplace_back("Valty &&Val...wwqewqeq");
+    _logs.emplace_back("Valty &&Val...cxvxcv");
+    _logs.emplace_back("Valty &&Val...1");
+    _logs.emplace_back("Valty &&Val...2");
+    _logs.emplace_back("Valty &&Val...3");
+    _logs.emplace_back("Valty &&Val...4");
+    _logs.emplace_back("Valty &&Val...5");
+    _logs.emplace_back("Valty &&Val...6");
+    _logs.emplace_back("Valty &&Val...7");
+    _logs.emplace_back("Valty &&Val...8");
+    _logs.emplace_back("Valty &&Val...asd");
+    _logs.emplace_back("Valty &&Val...asdddd");
+    _logs.emplace_back("Valty &&Val...wwqewqeq");
+    _logs.emplace_back("Valty &&Val...cxvxcv");
 
     Component log_buffer = [this]()
     {
@@ -105,7 +130,7 @@ void path_tag_editor_tui::start_tui()
             [this]()
             {
                 Elements log_text_elements;
-                for (const std::string& log_str : logs)
+                for (const std::string& log_str : _logs)
                 {
                     log_text_elements.emplace_back(text(log_str) | xflex);
                 }
@@ -122,39 +147,46 @@ void path_tag_editor_tui::start_tui()
                                                           size(ftxui::HEIGHT, ftxui::LESS_THAN, log_buffer_height);
                                                });
 
-        Component log_buffer_scroll_hoverable =
-            Hoverable(log_buffer_scroll, [this](bool hovered) { log_buffer_hovered = hovered; });
+        Component log_buffer_scroll_hoverable = Hoverable(log_buffer_scroll,
+                                                          [this, log_buffer_scroll](bool hovered)
+                                                          {
+                                                              log_buffer_hovered = hovered;
+                                                              if (hovered)
+                                                              {
+                                                                  log_buffer_scroll->TakeFocus();
+                                                              }
+                                                          });
 
-        Component log_buffer_scroll_interactive =
-            CatchEvent(log_buffer_scroll_hoverable,
-                       [this](Event event)
-                       {
-                           if (!log_buffer_hovered && log_buffer_expanded)
-                           {
-                               return false;
-                           }
+        Component log_buffer_scroll_interactive = CatchEvent(
+            log_buffer_scroll_hoverable,
+            [this, log_buffer_scroll_hoverable](Event event)
+            {
+                if (!log_buffer_hovered && log_buffer_expanded)
+                {
+                    return false;
+                }
 
-                           if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
-                           {
-                               if (event.mouse().button == Mouse::WheelUp)
-                               {
-                                   log_buffer_focus_pos_relative =
-                                       std::clamp(log_buffer_focus_pos_relative -
-                                                      (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
-                                                  0.f, 1.f);
-                               }
-                               else if (event.mouse().button == Mouse::WheelDown)
-                               {
-                                   log_buffer_focus_pos_relative =
-                                       std::clamp(log_buffer_focus_pos_relative +
-                                                      (1.f / static_cast<float>(logs.size()) * log_buffer_scroll_speed),
-                                                  0.f, 1.f);
-                               }
-                               return true;
-                           }
+                if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
+                {
+                    if (event.mouse().button == Mouse::WheelUp)
+                    {
+                        log_buffer_focus_pos_relative =
+                            std::clamp(log_buffer_focus_pos_relative -
+                                           (1.f / static_cast<float>(_logs.size()) * log_buffer_scroll_speed),
+                                       0.f, 1.f);
+                    }
+                    else if (event.mouse().button == Mouse::WheelDown)
+                    {
+                        log_buffer_focus_pos_relative =
+                            std::clamp(log_buffer_focus_pos_relative +
+                                           (1.f / static_cast<float>(_logs.size()) * log_buffer_scroll_speed),
+                                       0.f, 1.f);
+                    }
+                    return true;
+                }
 
-                           return false;
-                       });
+                return false;
+            });
 
         Component log_buffer_scroll_interactive_with_filler =
             Container::Vertical({Renderer([]() { return filler(); }), log_buffer_scroll_interactive | clear_under});
@@ -169,7 +201,7 @@ void path_tag_editor_tui::start_tui()
     {
         // === BUFFER ===
         Component log_buffer_mini =
-            Renderer([this]() { return text(logs.empty() ? "" : logs.back()) | borderLight | xflex; });
+            Renderer([this]() { return text(_logs.empty() ? "" : _logs.back()) | borderLight | xflex; });
 
         Component log_buffer_mini_hoverable =
             Hoverable(log_buffer_mini, [this](bool hovered) { log_buffer_mini_hovered = hovered; });
@@ -213,7 +245,7 @@ void path_tag_editor_tui::start_tui()
                            {
                                if (event.mouse().button == Mouse::Left)
                                {
-                                   logs.clear();
+                                   _logs.clear();
                                }
                                return true;
                            }
@@ -227,13 +259,30 @@ void path_tag_editor_tui::start_tui()
         return log_buffer_mini_with_clear_button;
     }();
 
-    Component workspace = Renderer(
-        []()
+    Component file_list = [this]()
+    {
+        MenuOption file_list_menu_option = MenuOption::Vertical();
+        file_list_menu_option.entries = &_file_list_entries;
+        file_list_menu_option.selected = &_file_list_selected_index;
+        file_list_menu_option.on_change = [this]()
         {
-            return text("Workspacesaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
-                        "ddd") |
-                   center | borderLight | flex;
-        });
+            
+            if (_file_list_selected_index < _filtered_path_objects.size())
+            {
+                _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+            }
+            else
+            {
+                _file_list_selected_path_object = {};
+            }
+        };
+
+        Component file_list_menu = Menu(file_list_menu_option);
+
+        return file_list_menu | flex;
+    }();
+
+    Component workspace = file_list | borderLight;
 
     Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
 
