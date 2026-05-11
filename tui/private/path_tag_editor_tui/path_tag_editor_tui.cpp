@@ -12,6 +12,7 @@
 #include "path_object_collection.h"
 
 #include <algorithm>
+#include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <format>
@@ -47,23 +48,19 @@ void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
 
-    // std::system("start E:/8__CLUSTER/A0A01F269B40A25857B0224E53E7AFC6__Sticker.jpg");
-
     _config = std::make_shared<config>();
     _path_object_collection = std::make_shared<path_object_collection>();
 
-    // _update_path_object_filter();
-
-    _path_object_collection->add_path("./123__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./234__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./345__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./456__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./567__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./123__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./234__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./345__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./456__t1_t2_t3.jpg");
-    _path_object_collection->add_path("./567__t1_t2_t3.jpg");
+    _path_object_collection->add_path("./123__t1_t2_t3_t4_asdasdasd_laksdjlkas_asjdlkjl.jpg");
+    _path_object_collection->add_path("./234__t1_t2_t3_jfgj_qweewqe_kkkkkkkkkkk.jpg");
+    _path_object_collection->add_path("./345__t1_t2_t3_jfgooooo_qweewq_kkkkkkkkkk.jpg");
+    _path_object_collection->add_path("./456__t1_t2_t3_jfgoooo_qweew_kkkkkkkk.jpg");
+    _path_object_collection->add_path("./567__t1_t2_t3_jfgooo_qwee_kkkkkkk.jpg");
+    _path_object_collection->add_path("./123__t1_t2_t3_jfgoo_qwe_kkkkkk.jpg");
+    _path_object_collection->add_path("./234__t1_t2_t3_jfgo_qw_kkkkk.jpg");
+    _path_object_collection->add_path("./345__t1_t2_t3_jf_q_kkkk.jpg");
+    _path_object_collection->add_path("./456__t1_t2_t3_j_q_kkk.jpg");
+    _path_object_collection->add_path("./567__t1_t2_t3_j_q_kk.jpg");
 
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
 
@@ -240,11 +237,6 @@ void path_tag_editor_tui::start_tui()
                                          }),
                                          &_file_list__sort_toggle_b_index);
 
-        // Component refresh_button = Button("Refresh", [this] { _update_path_object_filter(); },
-        // ButtonOption::Ascii());
-
-        // Component sort_toggle_with_refresh_button = Container::Horizontal({sort_toggle_a | flex, refresh_button});
-
         Component file_list_filter_with_sort =
             Container::Vertical({filter_input, sort_toggle_a, sort_toggle_b}) | borderLight;
 
@@ -275,7 +267,6 @@ void path_tag_editor_tui::start_tui()
             [this, file_list_menu]()
             {
                 // === FILTER PATH OBJECTS ===
-                // std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
                 _filtered_path_objects.reserve(_path_object_collection->get_path_objects().size());
 
                 const auto filter_func = [this]()
@@ -822,19 +813,7 @@ void path_tag_editor_tui::start_tui()
 
         Component next = Button(
             "Next",
-            [this]()
-            {
-                _file_list_selected_index = (_file_list_selected_index + 1) % _file_list_entries.size();
-
-                // if (_file_list_selected_index < _filtered_path_objects.size())
-                // {
-                //     _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
-                // }
-                // else
-                // {
-                //     _file_list_selected_path_object = {};
-                // }
-            },
+            [this]() { _file_list_selected_index = (_file_list_selected_index + 1) % _file_list_entries.size(); },
             ButtonOption::Ascii());
 
         Component previous = Button(
@@ -850,15 +829,6 @@ void path_tag_editor_tui::start_tui()
                         _file_list_selected_index = 0;
                     }
                 }
-
-                // if (_file_list_selected_index < _filtered_path_objects.size())
-                // {
-                //     _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
-                // }
-                // else
-                // {
-                //     _file_list_selected_path_object = {};
-                // }
             },
             ButtonOption::Ascii());
 
@@ -915,7 +885,59 @@ void path_tag_editor_tui::start_tui()
                borderLight | xflex;
     }();
 
-    Component edit_tab_flow = Container::Vertical({edit_tab_edit, edit_tab_buttons, edit_tab_cmd}) | flex;
+    Component edit_tab_flow = Container::Vertical({edit_tab_edit, edit_tab_buttons, edit_tab_cmd});
+
+    Component edit_tab_flow_interactive = [this, edit_tab_flow]()
+    {
+        Component edit_tab_flow_hoverable = Hoverable(edit_tab_flow,
+                                                      [this, edit_tab_flow](bool hovered)
+                                                      {
+                                                          _edit_tab__flow_hovered = hovered;
+                                                          if (hovered)
+                                                          {
+                                                              edit_tab_flow->TakeFocus();
+                                                          }
+                                                      });
+
+        Component edit_tab_flow_scroll =
+            Renderer(edit_tab_flow_hoverable,
+                     [this, edit_tab_flow_hoverable]()
+                     {
+                         return edit_tab_flow_hoverable->Render() | xflex |
+                                focusPositionRelative(0, _edit_tab__flow_focus_pos_relative) | vscroll_indicator |
+                                yframe;
+                     });
+
+        Component edit_tab_flow_interactive = CatchEvent(
+            edit_tab_flow_scroll,
+            [this](Event event)
+            {
+                if (!_edit_tab__flow_hovered)
+                {
+                    return false;
+                }
+
+                if (event.is_mouse() && event.mouse().motion == Mouse::Motion::Pressed)
+                {
+                    if (event.mouse().button == Mouse::WheelUp)
+                    {
+                        _edit_tab__flow_focus_pos_relative = std::clamp(
+                            _edit_tab__flow_focus_pos_relative - (_edit_tab__flow_scroll_speed * 0.1f), 0.f, 1.f);
+                        return true;
+                    }
+                    else if (event.mouse().button == Mouse::WheelDown)
+                    {
+                        _edit_tab__flow_focus_pos_relative = std::clamp(
+                            _edit_tab__flow_focus_pos_relative + (_edit_tab__flow_scroll_speed * 0.1f), 0.f, 1.f);
+                        return true;
+                    }
+                }
+
+                return false;
+            });
+
+        return edit_tab_flow_interactive;
+    }();
 
     Component edit_tag_tags_filter = [this]()
     {
@@ -1010,7 +1032,8 @@ void path_tag_editor_tui::start_tui()
         return tag_editor;
     }();
 
-    Component edit_tab_tags_with_filter = Container::Vertical({edit_tag_tags_filter, edit_tab_tags}) | flex;
+    Component edit_tab_tags_with_filter =
+        Container::Vertical({edit_tag_tags_filter | xflex, edit_tab_tags | xflex}) | xflex;
 
 #pragma endregion
 
@@ -1089,7 +1112,8 @@ void path_tag_editor_tui::start_tui()
 
 #pragma region COMBINE_WIDGETS
 
-    Component edit_tab = ResizableSplitRight(edit_tab_tags_with_filter, edit_tab_flow, &_edit_tab__tags_split_size);
+    Component edit_tab =
+        ResizableSplitRight(edit_tab_tags_with_filter, edit_tab_flow_interactive, &_edit_tab__tags_split_size);
 
     Component tab = [this, edit_tab, files_tab]()
     {
@@ -1110,90 +1134,5 @@ void path_tag_editor_tui::start_tui()
 
     screen.Loop(tui_root);
 }
-
-// void path_tag_editor_tui::_update_path_object_filter()
-// {
-//     // === UPDATE FILTERED PATH OBJECTS ===
-//     if (_file_list_filter_string.empty())
-//     {
-//         _filtered_path_objects = _path_object_collection->filter_path_objects();
-//     }
-//     else
-//     {
-//         const auto filter_func = [this](const std::shared_ptr<path_object>& po)
-//         { return po->get_raw_info().get_full_base_name().find(_file_list_filter_string) != std::string::npos; };
-
-//         const auto sort_func = [this]()
-//         {
-//             switch (0)
-//             {
-//             case 0: // none
-//                 return path_object_collection::sort_func_type(
-//                     [](const std::weak_ptr<path_object>& a, const std::weak_ptr<path_object>& b) { return true; });
-//             case 1: // a - z
-//                 return path_object_collection::sort_func_type(
-//                     [](const std::weak_ptr<path_object>& a, const std::weak_ptr<path_object>& b)
-//                     {
-//                         if (a.expired() || b.expired())
-//                         {
-//                             return true;
-//                         }
-
-//                         return a.lock()->get_raw_info().get_full_base_name() <
-//                                b.lock()->get_raw_info().get_full_base_name();
-//                     });
-//             case 2: // z - a
-//                 return path_object_collection::sort_func_type(
-//                     [](const std::weak_ptr<path_object>& a, const std::weak_ptr<path_object>& b)
-//                     {
-//                         if (a.expired() || b.expired())
-//                         {
-//                             return true;
-//                         }
-
-//                         return a.lock()->get_raw_info().get_full_base_name() >
-//                                b.lock()->get_raw_info().get_full_base_name();
-//                     });
-//             case 3: // ext
-//                 return path_object_collection::sort_func_type(
-//                     [](const std::weak_ptr<path_object>& a, const std::weak_ptr<path_object>& b)
-//                     {
-//                         if (a.expired() || b.expired())
-//                         {
-//                             return true;
-//                         }
-
-//                         return a.lock()->get_raw_info().get_extension() < b.lock()->get_raw_info().get_extension();
-//                     });
-//             default: // default none
-//                 return path_object_collection::sort_func_type(
-//                     [](const std::weak_ptr<path_object>& a, const std::weak_ptr<path_object>& b) { return true; });
-//             }
-//         }();
-
-//         _filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
-//     }
-
-//     // === UPDATE FILE LIST ===
-//     _file_list_entries.clear();
-//     for (const std::weak_ptr<path_object>& po : _filtered_path_objects)
-//     {
-//         _file_list_entries.push_back(po.lock()->get_raw_info().get_full_base_name());
-//     }
-
-//     if (_file_list_selected_index >= _filtered_path_objects.size())
-//     {
-//         _file_list_selected_index = _filtered_path_objects.size() - 1 < 0 ? 0 : _filtered_path_objects.size() - 1;
-//     }
-
-//     if (_file_list_selected_index < _filtered_path_objects.size())
-//     {
-//         _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
-//     }
-//     else
-//     {
-//         _file_list_selected_path_object = {};
-//     }
-// }
 
 } // namespace path_tag_editor

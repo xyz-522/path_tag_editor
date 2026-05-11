@@ -23,7 +23,6 @@ protected:
     std::shared_ptr<path_object_collection> _path_object_collection = {};
 
 protected:
-    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
     std::vector<std::string> _logs = {};
 
     // === LOG BUFFER ===
@@ -42,6 +41,7 @@ protected: // LOG CLEAR BUTTON
 
     // === FILE LIST ===
 protected:
+    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
     std::vector<std::string> _file_list_entries = {};
     int _file_list_selected_index = 0;
     std::weak_ptr<path_object> _file_list_selected_path_object = {};
@@ -54,7 +54,10 @@ protected: // FILTER
 
     // === EDIT TAB ===
 protected:
+    static constexpr float _edit_tab__flow_scroll_speed = 2.f;
     int _edit_tab__tags_split_size = 40;
+    bool _edit_tab__flow_hovered = false;
+    float _edit_tab__flow_focus_pos_relative = 0;
 
 protected: // EDIT
     std::string _edit_tab_edit__full_base_name = {};
