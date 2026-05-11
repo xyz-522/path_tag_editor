@@ -11,6 +11,9 @@ namespace path_tag_editor
 class path_tag_editor_tui
 {
 public:
+    path_tag_editor_tui();
+
+public:
     std::weak_ptr<path_object_collection> get_path_object_collection() const;
     void add_path(const std::filesystem::path& path);
     void start_tui();

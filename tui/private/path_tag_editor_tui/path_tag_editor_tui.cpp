@@ -24,6 +24,12 @@
 namespace path_tag_editor
 {
 
+path_tag_editor_tui::path_tag_editor_tui()
+{
+    _config = std::make_shared<config>();
+    _path_object_collection = std::make_shared<path_object_collection>();
+}
+
 std::weak_ptr<path_object_collection> path_tag_editor_tui::get_path_object_collection() const
 {
     return _path_object_collection;
@@ -45,9 +51,6 @@ void path_tag_editor_tui::add_path(const std::filesystem::path& path)
 void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
-
-    _config = std::make_shared<config>();
-    _path_object_collection = std::make_shared<path_object_collection>();
 
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
 
@@ -392,7 +395,8 @@ void path_tag_editor_tui::start_tui()
                     }
                 }();
 
-                _file_list__filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
+                _file_list__filtered_path_objects =
+                    _path_object_collection->filter_path_objects(filter_func, sort_func);
 
                 // === CREATE MENU ENTRIES ===
                 _file_list__entries.clear();
@@ -405,7 +409,7 @@ void path_tag_editor_tui::start_tui()
                     else
                     {
                         _file_list__entries.emplace_back(po.lock()->get_raw_info().get_full_base_name() +
-                                                        (po.lock()->is_editable_info_dirty() ? "*" : ""));
+                                                         (po.lock()->is_editable_info_dirty() ? "*" : ""));
                     }
                 }
 
@@ -964,8 +968,7 @@ void path_tag_editor_tui::start_tui()
                     return;
                 }
 
-                _file_list__selected_path_object.lock()->get_editable_info().remove_tag(
-                    _edit_tab__tags_filter_str);
+                _file_list__selected_path_object.lock()->get_editable_info().remove_tag(_edit_tab__tags_filter_str);
             },
             ButtonOption::Ascii());
 
