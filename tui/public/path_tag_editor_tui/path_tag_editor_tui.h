@@ -55,7 +55,15 @@ protected:
     std::weak_ptr<path_object> _file_list_selected_path_object = {};
     int _file_list_split_size = 40;
 
-    // === EDIT TAB ===
+    // === EDIT TAB EDIT
+protected:
+    std::string _edit_tab_edit__full_base_name = {};
+    std::string _edit_tab_edit__base_name = {};
+    std::string _edit_tab_edit__name_section = {};
+    std::string _edit_tab_edit__tag_section = {};
+    std::string _edit_tab_edit__extension = {};
+
+    // === TABS ===
 protected:
     int _tab_index = 0;
 };

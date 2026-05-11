@@ -337,44 +337,232 @@ void path_tag_editor_tui::start_tui()
     Component file_list_with_filter = Container::Vertical({file_list_filter, file_list});
 
 #warning make file panels
-    Component edit_tab = [this]()
+    Component edit_tab_edit = [this]()
     {
-        Component raw_info = Renderer(
+        const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+        // === DIRTY ===
+        Component dirty = Renderer(
             [this]()
             {
+                Element title = text("Dirty:") | bgcolor(Color::White) | color(Color::Black);
+
                 if (_file_list_selected_path_object.expired())
                 {
-                    return text("No file selected");
+                    return vbox({title, text("No file selected")});
                 }
-                else
-                {
-                    std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-                    Table raw_info_table = Table({
-                        {"Path: ",           po->get_raw_path().string()                    },
-                        {"Full Base Name: ", po->get_raw_info().get_full_base_name()        },
-                        {"Base Name: ",      po->get_raw_info().get_base_name()             },
-                        {"Name Section: ",   po->get_raw_info().get_name_section()          },
-                        {"Tag Section: ",    po->get_raw_info().get_tag_section()           },
-                        {"Extension: ",      po->get_raw_info().get_extension()             },
-                        {"Dirty: ",          po->is_editable_info_dirty() ? "TRUE" : "FALSE"},
-                    });
 
-                    raw_info_table.SelectColumn(0).DecorateCells(bold);
+                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
 
-                    return raw_info_table.Render();
-                }
+                Element dirty = text(po->is_editable_info_dirty() ? "TRUE" : "FALSE") | xflex;
+
+                return vbox({title, dirty});
             });
 
-        return raw_info;
+        // === PATH ===
+        Component path = Renderer(
+            [this]()
+            {
+                Element title = text("Path:") | bgcolor(Color::White) | color(Color::Black);
+
+                if (_file_list_selected_path_object.expired())
+                {
+                    return vbox({title, text("No file selected")});
+                }
+
+                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                Element raw = text(po->get_raw_path().string()) | xflex;
+                Element edit = text(po->get_raw_path().parent_path() / po->get_editable_info().get_full_base_name());
+
+                return vbox({title, raw, edit});
+            });
+
+        // === FULL BASE NAME ===
+        InputOption full_base_name_input_option = InputOption::Default();
+        full_base_name_input_option.content = &_edit_tab_edit__full_base_name;
+        full_base_name_input_option.on_change = [this]()
+        {
+            if (_file_list_selected_path_object.expired())
+            {
+                return;
+            }
+
+            const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+            po->get_editable_info().set_full_base_name(_edit_tab_edit__full_base_name);
+        };
+        Component full_base_name_input = Input(full_base_name_input_option);
+        Component full_base_name =
+            Renderer(full_base_name_input,
+                     [this, full_base_name_input]()
+                     {
+                         Element title = text("Full Base Name:") | bgcolor(Color::White) | color(Color::Black);
+
+                         if (_file_list_selected_path_object.expired())
+                         {
+                             return vbox({title, text("No file selected")});
+                         }
+
+                         std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                         _edit_tab_edit__full_base_name = po->get_editable_info().get_full_base_name();
+
+                         Element raw = text(po->get_raw_info().get_full_base_name()) | xflex;
+                         Element edit = full_base_name_input->Render() | xflex;
+
+                         return vbox({title, raw, edit});
+                     });
+
+        // === BASE NAME ===
+        InputOption base_name_input_option = InputOption::Default();
+        base_name_input_option.content = &_edit_tab_edit__base_name;
+        base_name_input_option.on_change = [this]()
+        {
+            if (_file_list_selected_path_object.expired())
+            {
+                return;
+            }
+
+            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+            po->get_editable_info().set_base_name(_edit_tab_edit__base_name);
+        };
+        Component base_name_input = Input(base_name_input_option);
+        Component base_name = Renderer(base_name_input,
+                                       [this, base_name_input]()
+                                       {
+                                           Element title =
+                                               text("Base Name:") | bgcolor(Color::White) | color(Color::Black);
+
+                                           if (_file_list_selected_path_object.expired())
+                                           {
+                                               return vbox({title, text("No file selected")});
+                                           }
+
+                                           std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                                           _edit_tab_edit__base_name = po->get_editable_info().get_base_name();
+
+                                           Element raw = text(po->get_raw_info().get_base_name()) | xflex;
+                                           Element edit = base_name_input->Render() | xflex;
+
+                                           return vbox({title, raw, edit});
+                                       });
+
+        // === NAME SECTION ===
+        InputOption name_section_input_option = InputOption::Default();
+        name_section_input_option.content = &_edit_tab_edit__name_section;
+        name_section_input_option.on_change = [this]()
+        {
+            if (_file_list_selected_path_object.expired())
+            {
+                return;
+            }
+
+            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+            po->get_editable_info().set_name_section(_edit_tab_edit__name_section);
+        };
+        Component name_section_input = Input(name_section_input_option);
+        Component name_section = Renderer(name_section_input,
+                                          [this, name_section_input]()
+                                          {
+                                              Element title =
+                                                  text("Name Section:") | bgcolor(Color::White) | color(Color::Black);
+
+                                              if (_file_list_selected_path_object.expired())
+                                              {
+                                                  return vbox({title, text("No file selected")});
+                                              }
+
+                                              std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                                              _edit_tab_edit__name_section = po->get_editable_info().get_name_section();
+
+                                              Element raw = text(po->get_raw_info().get_name_section()) | xflex;
+                                              Element edit = name_section_input->Render() | xflex;
+
+                                              return vbox({title, raw, edit});
+                                          });
+
+        // === TAG SECTION ===
+        InputOption tag_section_input_option = InputOption::Default();
+        tag_section_input_option.content = &_edit_tab_edit__tag_section;
+        tag_section_input_option.on_change = [this]()
+        {
+            if (_file_list_selected_path_object.expired())
+            {
+                return;
+            }
+
+            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+            po->get_editable_info().set_tag_section(_edit_tab_edit__tag_section);
+        };
+        Component tag_section_input = Input(tag_section_input_option);
+        Component tag_section = Renderer(tag_section_input,
+                                         [this, tag_section_input]()
+                                         {
+                                             Element title =
+                                                 text("Tag Section:") | bgcolor(Color::White) | color(Color::Black);
+
+                                             if (_file_list_selected_path_object.expired())
+                                             {
+                                                 return vbox({title, text("No file selected")});
+                                             }
+
+                                             std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                                             _edit_tab_edit__tag_section = po->get_editable_info().get_tag_section();
+
+                                             Element raw = text(po->get_raw_info().get_tag_section()) | xflex;
+                                             Element edit = tag_section_input->Render() | xflex;
+
+                                             return vbox({title, raw, edit});
+                                         });
+
+        // === EXTENSION ===
+        InputOption extension_input_option = InputOption::Default();
+        extension_input_option.content = &_edit_tab_edit__extension;
+        extension_input_option.on_change = [this]()
+        {
+            if (_file_list_selected_path_object.expired())
+            {
+                return;
+            }
+
+            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+            po->get_editable_info().set_extension(_edit_tab_edit__extension);
+        };
+        Component extension_input = Input(extension_input_option);
+        Component extension = Renderer(extension_input,
+                                       [this, extension_input]()
+                                       {
+                                           Element title =
+                                               text("Extension:") | bgcolor(Color::White) | color(Color::Black);
+
+                                           if (_file_list_selected_path_object.expired())
+                                           {
+                                               return vbox({title, text("No file selected")});
+                                           }
+
+                                           std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                                           _edit_tab_edit__extension = po->get_editable_info().get_extension();
+
+                                           Element raw = text(po->get_raw_info().get_extension()) | xflex;
+                                           Element edit = extension_input->Render() | xflex;
+
+                                           return vbox({title, raw, edit});
+                                       });
+
+        return Container::Vertical({dirty, path, full_base_name, base_name, name_section, tag_section, extension});
     }();
     Component a2 = Button("affd", []() {});
     Component a3 = Button("aqweqwed", []() {});
 
-    Component tab = [this, edit_tab, a2, a3]()
+    Component tab = [this, edit_tab_edit, a2, a3]()
     {
         Component tab_toggle = Toggle(ConstStringListRef({"Edit", "Files", "Console"}), &_tab_index);
 
-        Component tab = Container::Tab({edit_tab | flex, a2 | flex, a3 | flex}, &_tab_index);
+        Component tab = Container::Tab({edit_tab_edit | flex, a2 | flex, a3 | flex}, &_tab_index);
 
         return Container::Vertical({tab_toggle, Renderer([]() { return separator(); }), tab}) | flex;
     }();
