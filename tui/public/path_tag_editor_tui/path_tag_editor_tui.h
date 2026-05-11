@@ -15,8 +15,7 @@ public:
     void test();
 
 protected:
-    void _update_path_object_filter();
-    void _update_tag_filter();
+    // void _update_path_object_filter();
 
     // === SHARED ===
 protected:
@@ -24,7 +23,7 @@ protected:
     std::shared_ptr<path_object_collection> _path_object_collection = {};
 
 protected:
-    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
+    // std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
     std::vector<std::string> _logs = {};
 
     // === LOG BUFFER ===
@@ -35,18 +34,11 @@ protected:
     bool log_buffer_expanded = false;
     bool log_buffer_hovered = false;
 
-    // === LOG BUFFER MINI ===
-protected:
+protected: // LOG BUFFER MINI
     bool log_buffer_mini_hovered = false;
 
-    // === LOG CLEAR BUTTON ===
-protected:
+protected: // LOG CLEAR BUTTON
     bool log_buffer_clear_button_hovered = false;
-
-    // === FILE LIST FILTER ===
-protected:
-    std::string _file_list_filter_string = {};
-    int sort_toggle_index = 0;
 
     // === FILE LIST ===
 protected:
@@ -55,31 +47,37 @@ protected:
     std::weak_ptr<path_object> _file_list_selected_path_object = {};
     int _file_list_split_size = 40;
 
-    // === EDIT TAB EDIT
+protected: // FILTER
+    std::string _file_list_filter_string = {};
+    int _file_list__sort_toggle_a_index = 1;
+    int _file_list__sort_toggle_b_index = 0;
+
+    // === EDIT TAB ===
 protected:
+    int _edit_tab__tags_split_size = 40;
+
+protected: // EDIT
     std::string _edit_tab_edit__full_base_name = {};
     std::string _edit_tab_edit__base_name = {};
     std::string _edit_tab_edit__name_section = {};
     std::string _edit_tab_edit__tag_section = {};
     std::string _edit_tab_edit__extension = {};
 
-    // === EDIT TAB CMD ===
-protected:
+protected: // CMD
     std::string _edit_tab_cmd__front = {};
     int _edit_tab_cmd__insert_toggle = 1;
     std::string _edit_tab_cmd__back = {};
 
     std::string _edit_tab_cmd__full_cmd = {};
 
-    // === EDIT TAB TAGS FILTER ===
-protected:
+protected: // TAGS FILTER
     std::string _edit_tab_tags_filter__filter_str = {};
     int _edit_tab_tags_filter__sort_toggle_index_a = 1;
     int _edit_tab_tags_filter__sort_toggle_index_b = 0;
 
-    // === EDIT TAB ===
+    // === FILES TAB ===
 protected:
-    int _edit_tab__tags_split_size = 40;
+    std::string _files_tab__path_input_str = {};
 
     // === TABS ===
 protected:
