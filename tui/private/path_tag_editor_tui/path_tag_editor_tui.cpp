@@ -275,7 +275,19 @@ void path_tag_editor_tui::start_tui()
                     return path_object_collection::filter_func_type(
                         [this](const std::shared_ptr<path_object>& po)
                         {
-                            return po->get_raw_info().get_full_base_name().find(_file_list__filter_string) !=
+                            std::string lower_full_base_name = po->get_raw_info().get_full_base_name();
+                            std::string lower_filter_string = _file_list__filter_string;
+
+                            std::transform(lower_full_base_name.begin(),
+                                           lower_full_base_name.end(),
+                                           lower_full_base_name.begin(),
+                                           [](unsigned char c) { return std::tolower(c); });
+                            std::transform(lower_filter_string.begin(),
+                                           lower_filter_string.end(),
+                                           lower_filter_string.begin(),
+                                           [](unsigned char c) { return std::tolower(c); });
+
+                            return lower_full_base_name.find(lower_filter_string) !=
                                    std::string::npos;
                         });
                 }();
@@ -974,7 +986,7 @@ void path_tag_editor_tui::start_tui()
             _file_list__selected_path_object.lock()->get_editable_info().add_tag(_edit_tab__tags_filter_str);
             _edit_tab__tags_filter_str = "";
         };
-        
+
         Component filter_input = Input(&_edit_tab__tags_filter_str, "Enter to set filter", filter_input_option);
 
         Component filter_clear_button =
@@ -1056,8 +1068,18 @@ void path_tag_editor_tui::start_tui()
 
                 if (!_edit_tab__tags_filter_str.empty())
                 {
-                    std::erase_if(filtered_tags, [this](const std::string& tag)
-                                  { return tag.find(_edit_tab__tags_filter_str) == tag.npos; });
+                    std::erase_if(filtered_tags,
+                                  [this](const std::string& tag)
+                                  {
+                                      std::string lower_tag = tag;
+                                      std::string lower_filter = _edit_tab__tags_filter_str;
+                                      std::transform(lower_tag.begin(), lower_tag.end(), lower_tag.begin(),
+                                                     [](unsigned char c) { return std::tolower(c); });
+                                      std::transform(lower_filter.begin(), lower_filter.end(), lower_filter.begin(),
+                                                     [](unsigned char c) { return std::tolower(c); });
+                                      
+                                      return lower_tag.find(lower_filter) == tag.npos;
+                                  });
                 }
 
                 // === SORT TAGS ===
