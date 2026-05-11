@@ -945,12 +945,51 @@ void path_tag_editor_tui::start_tui()
         filter_input_option.multiline = false;
         Component filter_input = Input(&_edit_tab_tags_filter__filter_str, "Enter to set filter", filter_input_option);
 
+        Component add_button = Button(
+            "+",
+            [this]()
+            {
+                if (_edit_tab_tags_filter__filter_str.empty())
+                {
+                    return;
+                }
+
+                if (_file_list_selected_path_object.expired())
+                {
+                    return;
+                }
+
+                _file_list_selected_path_object.lock()->get_editable_info().add_tag(_edit_tab_tags_filter__filter_str);
+            },
+            ButtonOption::Ascii());
+
+        Component remove_button = Button(
+            "-",
+            [this]()
+            {
+                if (_edit_tab_tags_filter__filter_str.empty())
+                {
+                    return;
+                }
+
+                if (_file_list_selected_path_object.expired())
+                {
+                    return;
+                }
+
+                _file_list_selected_path_object.lock()->get_editable_info().remove_tag(
+                    _edit_tab_tags_filter__filter_str);
+            },
+            ButtonOption::Ascii());
+
         Component sort_toggle_a =
             Toggle(ConstStringListRef({"None", "A-Z"}), &_edit_tab_tags_filter__sort_toggle_index_a);
         Component sort_toggle_b =
             Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab_tags_filter__sort_toggle_index_b);
 
-        return Container::Vertical({filter_input, sort_toggle_a, sort_toggle_b}) | borderLight | xflex;
+        return Container::Vertical({Container::Horizontal({filter_input | xflex, add_button, remove_button}),
+                                    sort_toggle_a, sort_toggle_b}) |
+               borderLight | xflex;
     }();
 
     Component edit_tab_tags = [this]()
@@ -1004,26 +1043,34 @@ void path_tag_editor_tui::start_tui()
                 }
 
                 // === CREATE CHECK BOXES ===
-                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
 
-                for (const std::string& tag : ordered_tags)
+                if (ordered_tags.empty())
                 {
-                    CheckboxOption checkbox_option = CheckboxOption::Simple();
-                    checkbox_option.label = tag;
-                    checkbox_option.checked = po->get_editable_info().get_tags().contains(tag);
-                    checkbox_option.on_change = [tag, po]()
-                    {
-                        if (po->get_editable_info().get_tags().contains(tag))
-                        {
-                            po->get_editable_info().remove_tag(tag);
-                        }
-                        else
-                        {
-                            po->get_editable_info().add_tag(tag);
-                        }
-                    };
+                    tag_vertical->Add(Renderer([this]() { return text("No tags"); }) | xflex);
+                }
+                else
+                {
+                    const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
 
-                    tag_vertical->Add(Checkbox(checkbox_option) | xflex);
+                    for (const std::string& tag : ordered_tags)
+                    {
+                        CheckboxOption checkbox_option = CheckboxOption::Simple();
+                        checkbox_option.label = tag;
+                        checkbox_option.checked = po->get_editable_info().get_tags().contains(tag);
+                        checkbox_option.on_change = [tag, po]()
+                        {
+                            if (po->get_editable_info().get_tags().contains(tag))
+                            {
+                                po->get_editable_info().remove_tag(tag);
+                            }
+                            else
+                            {
+                                po->get_editable_info().add_tag(tag);
+                            }
+                        };
+
+                        tag_vertical->Add(Checkbox(checkbox_option) | xflex);
+                    }
                 }
 
                 return tag_vertical->Render();
@@ -1137,7 +1184,7 @@ void path_tag_editor_tui::start_tui()
     Component edit_tab =
         ResizableSplitRight(edit_tab_tags_with_filter, edit_tab_flow_interactive, &_edit_tab__tags_split_size);
 
-    Component tab = [this, edit_tab, files_tab]()
+    Component tabs = [this, edit_tab, files_tab]()
     {
         Component tab_toggle = Toggle(ConstStringListRef({"Edit", "Files"}), &_tab_index);
 
@@ -1146,7 +1193,7 @@ void path_tag_editor_tui::start_tui()
         return Container::Vertical({tab_toggle, Renderer([]() { return separator(); }), tab}) | flex;
     }();
 
-    Component workspace = ResizableSplitLeft(file_list_with_filter, tab, &_file_list_split_size);
+    Component workspace = ResizableSplitLeft(file_list_with_filter, tabs, &_file_list_split_size);
 
     Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
 
