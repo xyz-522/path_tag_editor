@@ -6,7 +6,6 @@
 #include "ftxui/component/mouse.hpp"
 #include "ftxui/component/screen_interactive.hpp"
 #include "ftxui/dom/elements.hpp"
-#include "ftxui/dom/table.hpp"
 #include "ftxui/util/ref.hpp"
 #include "path_object.h"
 #include "path_object_collection.h"
@@ -15,9 +14,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
-#include <format>
 #include <functional>
-#include <iterator>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -27,40 +24,12 @@
 namespace path_tag_editor
 {
 
-void path_tag_editor_tui::test()
-{
-    _config = std::make_shared<config>();
-    _path_object_collection = std::make_shared<path_object_collection>();
-
-    _path_object_collection->add_path("./123.jpg");
-    _path_object_collection->add_path("./234.jpg");
-    _path_object_collection->add_path("./345.jpg");
-    _path_object_collection->add_path("./456.jpg");
-    _path_object_collection->add_path("./567.jpg");
-    _path_object_collection->add_path("./123.jpg");
-    _path_object_collection->add_path("./234.jpg");
-    _path_object_collection->add_path("./345.jpg");
-    _path_object_collection->add_path("./456.jpg");
-    _path_object_collection->add_path("./567.jpg");
-}
-
 void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
 
     _config = std::make_shared<config>();
     _path_object_collection = std::make_shared<path_object_collection>();
-
-    _path_object_collection->add_path("./123__t1_t2_t3_t4_asdasdasd_laksdjlkas_asjdlkjl.jpg");
-    _path_object_collection->add_path("./234__t1_t2_t3_jfgj_qweewqe_kkkkkkkkkkk.jpg");
-    _path_object_collection->add_path("./345__t1_t2_t3_jfgooooo_qweewq_kkkkkkkkkk.jpg");
-    _path_object_collection->add_path("./456__t1_t2_t3_jfgoooo_qweew_kkkkkkkk.jpg");
-    _path_object_collection->add_path("./567__t1_t2_t3_jfgooo_qwee_kkkkkkk.jpg");
-    _path_object_collection->add_path("./123__t1_t2_t3_jfgoo_qwe_kkkkkk.jpg");
-    _path_object_collection->add_path("./234__t1_t2_t3_jfgo_qw_kkkkk.jpg");
-    _path_object_collection->add_path("./345__t1_t2_t3_jf_q_kkkk.jpg");
-    _path_object_collection->add_path("./456__t1_t2_t3_j_q_kkk.jpg");
-    _path_object_collection->add_path("./567__t1_t2_t3_j_q_kk.jpg");
 
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
 
@@ -88,15 +57,15 @@ void path_tag_editor_tui::start_tui()
                                                [this, log_buffer]()
                                                {
                                                    return log_buffer->Render() |
-                                                          focusPositionRelative(0, log_buffer_focus_pos_relative) |
+                                                          focusPositionRelative(0, _log_buffer__focus_pos_relative) |
                                                           vscroll_indicator | yframe | borderLight | xflex |
-                                                          size(ftxui::HEIGHT, ftxui::LESS_THAN, log_buffer_height);
+                                                          size(ftxui::HEIGHT, ftxui::LESS_THAN, _log_buffer__height);
                                                });
 
         Component log_buffer_scroll_hoverable = Hoverable(log_buffer_scroll,
                                                           [this, log_buffer_scroll](bool hovered)
                                                           {
-                                                              log_buffer_hovered = hovered;
+                                                              _log_buffer__hovered = hovered;
                                                               if (hovered)
                                                               {
                                                                   log_buffer_scroll->TakeFocus();
@@ -107,7 +76,7 @@ void path_tag_editor_tui::start_tui()
             log_buffer_scroll_hoverable,
             [this, log_buffer_scroll_hoverable](Event event)
             {
-                if (!log_buffer_hovered && log_buffer_expanded)
+                if (!_log_buffer__hovered && _log_buffer__expanded)
                 {
                     return false;
                 }
@@ -116,16 +85,16 @@ void path_tag_editor_tui::start_tui()
                 {
                     if (event.mouse().button == Mouse::WheelUp)
                     {
-                        log_buffer_focus_pos_relative =
-                            std::clamp(log_buffer_focus_pos_relative -
-                                           (1.f / static_cast<float>(_logs.size()) * log_buffer_scroll_speed),
+                        _log_buffer__focus_pos_relative =
+                            std::clamp(_log_buffer__focus_pos_relative -
+                                           (1.f / static_cast<float>(_logs.size()) * _log_buffer__scroll_speed),
                                        0.f, 1.f);
                     }
                     else if (event.mouse().button == Mouse::WheelDown)
                     {
-                        log_buffer_focus_pos_relative =
-                            std::clamp(log_buffer_focus_pos_relative +
-                                           (1.f / static_cast<float>(_logs.size()) * log_buffer_scroll_speed),
+                        _log_buffer__focus_pos_relative =
+                            std::clamp(_log_buffer__focus_pos_relative +
+                                           (1.f / static_cast<float>(_logs.size()) * _log_buffer__scroll_speed),
                                        0.f, 1.f);
                     }
                     return true;
@@ -138,7 +107,7 @@ void path_tag_editor_tui::start_tui()
             Container::Vertical({Renderer([]() { return filler(); }), log_buffer_scroll_interactive | clear_under});
 
         Component log_buffer_scroll_interactive_with_filler_maybe =
-            Maybe(log_buffer_scroll_interactive_with_filler, [this]() { return log_buffer_expanded; });
+            Maybe(log_buffer_scroll_interactive_with_filler, [this]() { return _log_buffer__expanded; });
 
         return log_buffer_scroll_interactive_with_filler_maybe;
     }();
@@ -169,8 +138,8 @@ void path_tag_editor_tui::start_tui()
                            {
                                if (event.mouse().button == Mouse::Left)
                                {
-                                   log_buffer_expanded = !log_buffer_expanded;
-                                   if (log_buffer_expanded)
+                                   _log_buffer__expanded = !_log_buffer__expanded;
+                                   if (_log_buffer__expanded)
                                    {
                                        log_buffer->TakeFocus();
                                    }

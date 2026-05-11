@@ -12,7 +12,6 @@ class path_tag_editor_tui
 {
 public:
     void start_tui();
-    void test();
 
 protected:
     // void _update_path_object_filter();
@@ -27,11 +26,11 @@ protected:
 
     // === LOG BUFFER ===
 protected:
-    static constexpr float log_buffer_scroll_speed = 4.f;
-    static constexpr int log_buffer_height = 40;
-    float log_buffer_focus_pos_relative = 1;
-    bool log_buffer_expanded = false;
-    bool log_buffer_hovered = false;
+    static constexpr float _log_buffer__scroll_speed = 4.f;
+    static constexpr int _log_buffer__height = 40;
+    float _log_buffer__focus_pos_relative = 1;
+    bool _log_buffer__expanded = false;
+    bool _log_buffer__hovered = false;
 
 protected: // LOG BUFFER MINI
     bool log_buffer_mini_hovered = false;
