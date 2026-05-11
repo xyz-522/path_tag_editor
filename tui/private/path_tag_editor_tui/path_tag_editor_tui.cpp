@@ -141,13 +141,13 @@ void path_tag_editor_tui::start_tui()
             });
 
         Component log_buffer_mini_hoverable =
-            Hoverable(log_buffer_mini, [this](bool hovered) { log_buffer_mini_hovered = hovered; });
+            Hoverable(log_buffer_mini, [this](bool hovered) { _log_buffer__mini_buffer_hovered = hovered; });
 
         Component log_buffer_mini_interactive =
             CatchEvent(log_buffer_mini_hoverable,
                        [this, log_buffer](Event event)
                        {
-                           if (!log_buffer_mini_hovered)
+                           if (!_log_buffer__mini_buffer_hovered)
                            {
                                return false;
                            }
@@ -175,13 +175,13 @@ void path_tag_editor_tui::start_tui()
         Component log_buffer_clear_button = Renderer([]() { return text("Clear Logs") | borderLight; });
 
         Component log_buffer_clear_button_hoverable =
-            Hoverable(log_buffer_clear_button, [this](bool hovered) { log_buffer_clear_button_hovered = hovered; });
+            Hoverable(log_buffer_clear_button, [this](bool hovered) { _log_buffer__clear_button_hovered = hovered; });
 
         Component log_buffer_clear_button_interactive =
             CatchEvent(log_buffer_clear_button_hoverable,
                        [this](Event event)
                        {
-                           if (!log_buffer_clear_button_hovered)
+                           if (!_log_buffer__clear_button_hovered)
                            {
                                return false;
                            }
@@ -214,7 +214,7 @@ void path_tag_editor_tui::start_tui()
         filter_input_option.multiline = false;
         // filter_input_option.on_change = [this] { _update_path_object_filter(); };
 
-        Component filter_input = Input(&_file_list_filter_string, "Enter to set filter", filter_input_option);
+        Component filter_input = Input(&_file_list__filter_string, "Enter to set filter", filter_input_option);
 
         Component sort_toggle_a =
             Toggle(ConstStringListRef({"None", "A-Z", "Ext", "Dirty"}), &_file_list__sort_toggle_a_index);
@@ -233,17 +233,17 @@ void path_tag_editor_tui::start_tui()
     Component file_list = [this]()
     {
         MenuOption file_list_menu_option = MenuOption::Vertical();
-        file_list_menu_option.entries = &_file_list_entries;
-        file_list_menu_option.selected = &_file_list_selected_index;
+        file_list_menu_option.entries = &_file_list__entries;
+        file_list_menu_option.selected = &_file_list__selected_index;
         file_list_menu_option.on_change = [this]()
         {
-            if (_file_list_selected_index < _filtered_path_objects.size())
+            if (_file_list__selected_index < _file_list__filtered_path_objects.size())
             {
-                _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+                _file_list__selected_path_object = _file_list__filtered_path_objects[_file_list__selected_index];
             }
             else
             {
-                _file_list_selected_path_object = {};
+                _file_list__selected_path_object = {};
             }
         };
 
@@ -254,11 +254,11 @@ void path_tag_editor_tui::start_tui()
             [this, file_list_menu]()
             {
                 // === FILTER PATH OBJECTS ===
-                _filtered_path_objects.reserve(_path_object_collection->get_path_objects().size());
+                _file_list__filtered_path_objects.reserve(_path_object_collection->get_path_objects().size());
 
                 const auto filter_func = [this]()
                 {
-                    if (_file_list_filter_string.empty())
+                    if (_file_list__filter_string.empty())
                     {
                         return path_object_collection::filter_func_type([](const std::shared_ptr<path_object>& po)
                                                                         { return true; });
@@ -267,7 +267,7 @@ void path_tag_editor_tui::start_tui()
                     return path_object_collection::filter_func_type(
                         [this](const std::shared_ptr<path_object>& po)
                         {
-                            return po->get_raw_info().get_full_base_name().find(_file_list_filter_string) !=
+                            return po->get_raw_info().get_full_base_name().find(_file_list__filter_string) !=
                                    std::string::npos;
                         });
                 }();
@@ -392,19 +392,19 @@ void path_tag_editor_tui::start_tui()
                     }
                 }();
 
-                _filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
+                _file_list__filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
 
                 // === CREATE MENU ENTRIES ===
-                _file_list_entries.clear();
-                for (const std::weak_ptr<path_object>& po : _filtered_path_objects)
+                _file_list__entries.clear();
+                for (const std::weak_ptr<path_object>& po : _file_list__filtered_path_objects)
                 {
                     if (po.expired())
                     {
-                        _file_list_entries.emplace_back("INVALID");
+                        _file_list__entries.emplace_back("INVALID");
                     }
                     else
                     {
-                        _file_list_entries.emplace_back(po.lock()->get_raw_info().get_full_base_name() +
+                        _file_list__entries.emplace_back(po.lock()->get_raw_info().get_full_base_name() +
                                                         (po.lock()->is_editable_info_dirty() ? "*" : ""));
                     }
                 }
@@ -413,18 +413,18 @@ void path_tag_editor_tui::start_tui()
 
                 // perfer select the same path object after refresh
                 bool same_path_object_found = false;
-                if (!_file_list_selected_path_object.expired())
+                if (!_file_list__selected_path_object.expired())
                 {
-                    for (size_t i = 0; i < _filtered_path_objects.size(); ++i)
+                    for (size_t i = 0; i < _file_list__filtered_path_objects.size(); ++i)
                     {
-                        if (_filtered_path_objects[i].expired())
+                        if (_file_list__filtered_path_objects[i].expired())
                         {
                             continue;
                         }
 
-                        if (_filtered_path_objects[i].lock() == _file_list_selected_path_object.lock())
+                        if (_file_list__filtered_path_objects[i].lock() == _file_list__selected_path_object.lock())
                         {
-                            _file_list_selected_index = i;
+                            _file_list__selected_index = i;
                             same_path_object_found = true;
                             break;
                         }
@@ -433,20 +433,20 @@ void path_tag_editor_tui::start_tui()
 
                 if (!same_path_object_found)
                 {
-                    if (_file_list_selected_index >= _file_list_entries.size())
+                    if (_file_list__selected_index >= _file_list__entries.size())
                     {
-                        _file_list_selected_index =
-                            _file_list_entries.size() - 1 < 0 ? 0 : _file_list_entries.size() - 1;
+                        _file_list__selected_index =
+                            _file_list__entries.size() - 1 < 0 ? 0 : _file_list__entries.size() - 1;
                     }
                 }
 
-                if (_file_list_selected_index < _filtered_path_objects.size())
+                if (_file_list__selected_index < _file_list__filtered_path_objects.size())
                 {
-                    _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+                    _file_list__selected_path_object = _file_list__filtered_path_objects[_file_list__selected_index];
                 }
                 else
                 {
-                    _file_list_selected_path_object = {};
+                    _file_list__selected_path_object = {};
                 }
 
                 return file_list_menu->Render();
@@ -457,9 +457,9 @@ void path_tag_editor_tui::start_tui()
                      [this, file_list_menu_update]()
                      {
                          return file_list_menu_update->Render() | flex |
-                                focusPositionRelative(0, _file_list_entries.size() > 0
-                                                             ? static_cast<float>(_file_list_selected_index) /
-                                                                   static_cast<float>(_file_list_entries.size())
+                                focusPositionRelative(0, _file_list__entries.size() > 0
+                                                             ? static_cast<float>(_file_list__selected_index) /
+                                                                   static_cast<float>(_file_list__entries.size())
                                                              : 0.f) |
                                 vscroll_indicator | yframe;
                      });
@@ -477,7 +477,7 @@ void path_tag_editor_tui::start_tui()
 
     Component edit_tab_edit = [this]()
     {
-        const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+        const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
         // === DIRTY ===
         Component dirty = Renderer(
@@ -485,12 +485,12 @@ void path_tag_editor_tui::start_tui()
             {
                 Element title = text("Dirty:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return vbox({title, text("No file selected")});
                 }
 
-                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
                 Element dirty = text(po->is_editable_info_dirty() ? "TRUE" : "FALSE") | xflex;
 
@@ -503,12 +503,12 @@ void path_tag_editor_tui::start_tui()
             {
                 Element title = text("Path:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return vbox({title, text("No file selected")});
                 }
 
-                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
                 Element raw = text(po->get_raw_path().string()) | xflex;
                 Element edit = text(po->get_raw_path().parent_path() / po->get_editable_info().get_full_base_name());
@@ -518,17 +518,17 @@ void path_tag_editor_tui::start_tui()
 
         // === FULL BASE NAME ===
         InputOption full_base_name_input_option = InputOption::Default();
-        full_base_name_input_option.content = &_edit_tab_edit__full_base_name;
+        full_base_name_input_option.content = &_edit_tab__edit_full_base_name;
         full_base_name_input_option.multiline = false;
         full_base_name_input_option.on_change = [this]()
         {
-            if (_file_list_selected_path_object.expired())
+            if (_file_list__selected_path_object.expired())
             {
                 return;
             }
 
-            const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-            po->get_editable_info().set_full_base_name(_edit_tab_edit__full_base_name);
+            const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
+            po->get_editable_info().set_full_base_name(_edit_tab__edit_full_base_name);
         };
         Component full_base_name_input = Input(full_base_name_input_option);
         Component full_base_name =
@@ -537,14 +537,14 @@ void path_tag_editor_tui::start_tui()
                      {
                          Element title = text("Full Base Name:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                         if (_file_list_selected_path_object.expired())
+                         if (_file_list__selected_path_object.expired())
                          {
                              return vbox({title, text("No file selected")});
                          }
 
-                         std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                         std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
-                         _edit_tab_edit__full_base_name = po->get_editable_info().get_full_base_name();
+                         _edit_tab__edit_full_base_name = po->get_editable_info().get_full_base_name();
 
                          Element raw = text(po->get_raw_info().get_full_base_name()) | xflex;
                          Element edit = full_base_name_input->Render() | xflex;
@@ -554,17 +554,17 @@ void path_tag_editor_tui::start_tui()
 
         // === BASE NAME ===
         InputOption base_name_input_option = InputOption::Default();
-        base_name_input_option.content = &_edit_tab_edit__base_name;
+        base_name_input_option.content = &_edit_tab__edit_base_name;
         base_name_input_option.multiline = false;
         base_name_input_option.on_change = [this]()
         {
-            if (_file_list_selected_path_object.expired())
+            if (_file_list__selected_path_object.expired())
             {
                 return;
             }
 
-            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-            po->get_editable_info().set_base_name(_edit_tab_edit__base_name);
+            std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
+            po->get_editable_info().set_base_name(_edit_tab__edit_base_name);
         };
         Component base_name_input = Input(base_name_input_option);
         Component base_name = Renderer(base_name_input,
@@ -573,14 +573,14 @@ void path_tag_editor_tui::start_tui()
                                            Element title =
                                                text("Base Name:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                                           if (_file_list_selected_path_object.expired())
+                                           if (_file_list__selected_path_object.expired())
                                            {
                                                return vbox({title, text("No file selected")});
                                            }
 
-                                           std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                                           std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
-                                           _edit_tab_edit__base_name = po->get_editable_info().get_base_name();
+                                           _edit_tab__edit_base_name = po->get_editable_info().get_base_name();
 
                                            Element raw = text(po->get_raw_info().get_base_name()) | xflex;
                                            Element edit = base_name_input->Render() | xflex;
@@ -590,17 +590,17 @@ void path_tag_editor_tui::start_tui()
 
         // === NAME SECTION ===
         InputOption name_section_input_option = InputOption::Default();
-        name_section_input_option.content = &_edit_tab_edit__name_section;
+        name_section_input_option.content = &_edit_tab__edit_name_section;
         name_section_input_option.multiline = false;
         name_section_input_option.on_change = [this]()
         {
-            if (_file_list_selected_path_object.expired())
+            if (_file_list__selected_path_object.expired())
             {
                 return;
             }
 
-            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-            po->get_editable_info().set_name_section(_edit_tab_edit__name_section);
+            std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
+            po->get_editable_info().set_name_section(_edit_tab__edit_name_section);
         };
         Component name_section_input = Input(name_section_input_option);
         Component name_section =
@@ -609,14 +609,14 @@ void path_tag_editor_tui::start_tui()
                      {
                          Element title = text("Name Section:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                         if (_file_list_selected_path_object.expired())
+                         if (_file_list__selected_path_object.expired())
                          {
                              return vbox({title, text("No file selected")});
                          }
 
-                         std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                         std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
-                         _edit_tab_edit__name_section = po->get_editable_info().get_name_section();
+                         _edit_tab__edit_name_section = po->get_editable_info().get_name_section();
 
                          Element raw = text(po->get_raw_info().get_name_section()) | xflex;
                          Element edit = name_section_input->Render() | xflex;
@@ -626,17 +626,17 @@ void path_tag_editor_tui::start_tui()
 
         // === TAG SECTION ===
         InputOption tag_section_input_option = InputOption::Default();
-        tag_section_input_option.content = &_edit_tab_edit__tag_section;
+        tag_section_input_option.content = &_edit_tab__edit_tag_section;
         tag_section_input_option.multiline = false;
         tag_section_input_option.on_change = [this]()
         {
-            if (_file_list_selected_path_object.expired())
+            if (_file_list__selected_path_object.expired())
             {
                 return;
             }
 
-            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-            po->get_editable_info().set_tag_section(_edit_tab_edit__tag_section);
+            std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
+            po->get_editable_info().set_tag_section(_edit_tab__edit_tag_section);
         };
         Component tag_section_input = Input(tag_section_input_option);
         Component tag_section = Renderer(tag_section_input,
@@ -645,14 +645,14 @@ void path_tag_editor_tui::start_tui()
                                              Element title =
                                                  text("Tag Section:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                                             if (_file_list_selected_path_object.expired())
+                                             if (_file_list__selected_path_object.expired())
                                              {
                                                  return vbox({title, text("No file selected")});
                                              }
 
-                                             std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                                             std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
-                                             _edit_tab_edit__tag_section = po->get_editable_info().get_tag_section();
+                                             _edit_tab__edit_tag_section = po->get_editable_info().get_tag_section();
 
                                              Element raw = text(po->get_raw_info().get_tag_section()) | xflex;
                                              Element edit = tag_section_input->Render() | xflex;
@@ -662,17 +662,17 @@ void path_tag_editor_tui::start_tui()
 
         // === EXTENSION ===
         InputOption extension_input_option = InputOption::Default();
-        extension_input_option.content = &_edit_tab_edit__extension;
+        extension_input_option.content = &_edit_tab__edit_extension;
         extension_input_option.multiline = false;
         extension_input_option.on_change = [this]()
         {
-            if (_file_list_selected_path_object.expired())
+            if (_file_list__selected_path_object.expired())
             {
                 return;
             }
 
-            std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
-            po->get_editable_info().set_extension(_edit_tab_edit__extension);
+            std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
+            po->get_editable_info().set_extension(_edit_tab__edit_extension);
         };
         Component extension_input = Input(extension_input_option);
         Component extension = Renderer(extension_input,
@@ -681,14 +681,14 @@ void path_tag_editor_tui::start_tui()
                                            Element title =
                                                text("Extension:") | bgcolor(Color::GrayLight) | color(Color::Black);
 
-                                           if (_file_list_selected_path_object.expired())
+                                           if (_file_list__selected_path_object.expired())
                                            {
                                                return vbox({title, text("No file selected")});
                                            }
 
-                                           std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                                           std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
-                                           _edit_tab_edit__extension = po->get_editable_info().get_extension();
+                                           _edit_tab__edit_extension = po->get_editable_info().get_extension();
 
                                            Element raw = text(po->get_raw_info().get_extension()) | xflex;
                                            Element edit = extension_input->Render() | xflex;
@@ -705,12 +705,12 @@ void path_tag_editor_tui::start_tui()
             "Apply",
             [this]()
             {
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return;
                 }
 
-                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
                 if (po->is_editable_info_dirty())
                 {
@@ -761,12 +761,12 @@ void path_tag_editor_tui::start_tui()
             "Discard",
             [this]()
             {
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return;
                 }
 
-                std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
                 if (po->is_editable_info_dirty())
                 {
                     const std::filesystem::path raw_path = po->get_raw_path();
@@ -800,20 +800,20 @@ void path_tag_editor_tui::start_tui()
 
         Component next = Button(
             "Next",
-            [this]() { _file_list_selected_index = (_file_list_selected_index + 1) % _file_list_entries.size(); },
+            [this]() { _file_list__selected_index = (_file_list__selected_index + 1) % _file_list__entries.size(); },
             ButtonOption::Ascii());
 
         Component previous = Button(
             "Previous",
             [this]()
             {
-                --_file_list_selected_index;
-                if (_file_list_selected_index < 0)
+                --_file_list__selected_index;
+                if (_file_list__selected_index < 0)
                 {
-                    _file_list_selected_index = _file_list_entries.size() - 1;
-                    if (_file_list_selected_index < 0)
+                    _file_list__selected_index = _file_list__entries.size() - 1;
+                    if (_file_list__selected_index < 0)
                     {
-                        _file_list_selected_index = 0;
+                        _file_list__selected_index = 0;
                     }
                 }
             },
@@ -827,43 +827,43 @@ void path_tag_editor_tui::start_tui()
 
     Component edit_tab_cmd = [this]()
     {
-        Component front_cmd = Input(&_edit_tab_cmd__front, "No front cmd");
-        Component insert_toggle = Toggle(ConstStringListRef({"None", "Raw", "Edited"}), &_edit_tab_cmd__insert_toggle);
-        Component back_cmd = Input(&_edit_tab_cmd__back, "No back cmd");
+        Component front_cmd = Input(&_edit_tab__cmd_front, "No front cmd");
+        Component insert_toggle = Toggle(ConstStringListRef({"None", "Raw", "Edited"}), &_edit_tab__cmd_insert_toggle);
+        Component back_cmd = Input(&_edit_tab__cmd_back, "No back cmd");
 
         Component cmd = Renderer(
             [this]()
             {
                 const std::string insert_str = [this]() -> std::string
                 {
-                    if (_file_list_selected_path_object.expired())
+                    if (_file_list__selected_path_object.expired())
                     {
                         return "";
                     }
 
-                    switch (_edit_tab_cmd__insert_toggle)
+                    switch (_edit_tab__cmd_insert_toggle)
                     {
                     case 0:
                         return "";
                     case 1:
-                        return _file_list_selected_path_object.lock()->get_raw_path().string();
+                        return _file_list__selected_path_object.lock()->get_raw_path().string();
                     case 2:
-                        return _file_list_selected_path_object.lock()->get_edited_path().string();
+                        return _file_list__selected_path_object.lock()->get_edited_path().string();
                     default:
                         return "";
                     }
                 }();
 
-                _edit_tab_cmd__full_cmd = _edit_tab_cmd__front + insert_str + _edit_tab_cmd__back;
-                return text(_edit_tab_cmd__full_cmd);
+                _edit_tab__cmd_full_cmd = _edit_tab__cmd_front + insert_str + _edit_tab__cmd_back;
+                return text(_edit_tab__cmd_full_cmd);
             });
 
         Component run_button = Button(
             "Run",
             [this]()
             {
-                int result = std::system(_edit_tab_cmd__full_cmd.c_str());
-                _logs.emplace_back("run cmd: " + _edit_tab_cmd__full_cmd + ": \nresult: " + std::to_string(result));
+                int result = std::system(_edit_tab__cmd_full_cmd.c_str());
+                _logs.emplace_back("run cmd: " + _edit_tab__cmd_full_cmd + ": \nresult: " + std::to_string(result));
             },
             ButtonOption::Ascii());
 
@@ -930,23 +930,23 @@ void path_tag_editor_tui::start_tui()
     {
         InputOption filter_input_option = InputOption::Default();
         filter_input_option.multiline = false;
-        Component filter_input = Input(&_edit_tab_tags_filter__filter_str, "Enter to set filter", filter_input_option);
+        Component filter_input = Input(&_edit_tab__tags_filter_str, "Enter to set filter", filter_input_option);
 
         Component add_button = Button(
             "+",
             [this]()
             {
-                if (_edit_tab_tags_filter__filter_str.empty())
+                if (_edit_tab__tags_filter_str.empty())
                 {
                     return;
                 }
 
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return;
                 }
 
-                _file_list_selected_path_object.lock()->get_editable_info().add_tag(_edit_tab_tags_filter__filter_str);
+                _file_list__selected_path_object.lock()->get_editable_info().add_tag(_edit_tab__tags_filter_str);
             },
             ButtonOption::Ascii());
 
@@ -954,25 +954,25 @@ void path_tag_editor_tui::start_tui()
             "-",
             [this]()
             {
-                if (_edit_tab_tags_filter__filter_str.empty())
+                if (_edit_tab__tags_filter_str.empty())
                 {
                     return;
                 }
 
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return;
                 }
 
-                _file_list_selected_path_object.lock()->get_editable_info().remove_tag(
-                    _edit_tab_tags_filter__filter_str);
+                _file_list__selected_path_object.lock()->get_editable_info().remove_tag(
+                    _edit_tab__tags_filter_str);
             },
             ButtonOption::Ascii());
 
         Component sort_toggle_a =
-            Toggle(ConstStringListRef({"None", "A-Z"}), &_edit_tab_tags_filter__sort_toggle_index_a);
+            Toggle(ConstStringListRef({"None", "A-Z"}), &_edit_tab__tags_filter_sort_toggle_index_a);
         Component sort_toggle_b =
-            Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab_tags_filter__sort_toggle_index_b);
+            Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab__tags_filter_sort_toggle_index_b);
 
         return Container::Vertical({Container::Horizontal({filter_input | xflex, add_button, remove_button}),
                                     sort_toggle_a, sort_toggle_b}) |
@@ -989,7 +989,7 @@ void path_tag_editor_tui::start_tui()
                 tag_vertical->DetachAllChildren();
 
                 // === HANDLE NOTHING SELECTED ===
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     tag_vertical->Add(Renderer([this]() { return text("Nothing selected"); }) | xflex);
                     return tag_vertical->Render();
@@ -1006,10 +1006,10 @@ void path_tag_editor_tui::start_tui()
                                          po->get_editable_info().get_tags().end());
                 }
 
-                if (!_edit_tab_tags_filter__filter_str.empty())
+                if (!_edit_tab__tags_filter_str.empty())
                 {
                     std::erase_if(filtered_tags, [this](const std::string& tag)
-                                  { return tag.find(_edit_tab_tags_filter__filter_str) == tag.npos; });
+                                  { return tag.find(_edit_tab__tags_filter_str) == tag.npos; });
                 }
 
                 // === SORT TAGS ===
@@ -1017,9 +1017,9 @@ void path_tag_editor_tui::start_tui()
                 ordered_tags.reserve(filtered_tags.size());
                 ordered_tags.insert(ordered_tags.end(), filtered_tags.begin(), filtered_tags.end());
 
-                if (_edit_tab_tags_filter__sort_toggle_index_a == 1)
+                if (_edit_tab__tags_filter_sort_toggle_index_a == 1)
                 {
-                    if (_edit_tab_tags_filter__sort_toggle_index_b == 0)
+                    if (_edit_tab__tags_filter_sort_toggle_index_b == 0)
                     {
                         std::sort(ordered_tags.begin(), ordered_tags.end());
                     }
@@ -1037,7 +1037,7 @@ void path_tag_editor_tui::start_tui()
                 }
                 else
                 {
-                    const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+                    const std::shared_ptr<path_object> po = _file_list__selected_path_object.lock();
 
                     for (const std::string& tag : ordered_tags)
                     {
@@ -1140,13 +1140,13 @@ void path_tag_editor_tui::start_tui()
             "Remove Selected",
             [this]()
             {
-                if (_file_list_selected_path_object.expired())
+                if (_file_list__selected_path_object.expired())
                 {
                     return;
                 }
 
-                _logs.emplace_back("remove path: " + _file_list_selected_path_object.lock()->get_raw_path().string());
-                _path_object_collection->remove(_file_list_selected_path_object.lock());
+                _logs.emplace_back("remove path: " + _file_list__selected_path_object.lock()->get_raw_path().string());
+                _path_object_collection->remove(_file_list__selected_path_object.lock());
             },
             ButtonOption::Ascii());
 
@@ -1175,14 +1175,14 @@ void path_tag_editor_tui::start_tui()
 
     Component tabs = [this, edit_tab, files_tab]()
     {
-        Component tab_toggle = Toggle(ConstStringListRef({"Edit", "Files"}), &_tab_index);
+        Component tab_toggle = Toggle(ConstStringListRef({"Edit", "Files"}), &_tabs__index);
 
-        Component tab = Container::Tab({edit_tab | flex, files_tab | flex}, &_tab_index);
+        Component tab = Container::Tab({edit_tab | flex, files_tab | flex}, &_tabs__index);
 
         return Container::Vertical({tab_toggle, Renderer([]() { return separator(); }), tab}) | flex;
     }();
 
-    Component workspace = ResizableSplitLeft(file_list_with_filter, tabs, &_file_list_split_size);
+    Component workspace = ResizableSplitLeft(file_list_with_filter, tabs, &_file_list__split_size);
 
     Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
 

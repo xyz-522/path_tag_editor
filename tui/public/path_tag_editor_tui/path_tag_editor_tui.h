@@ -35,21 +35,21 @@ protected:
     bool _log_buffer__hovered = false;
 
 protected: // LOG BUFFER MINI
-    bool log_buffer_mini_hovered = false;
+    bool _log_buffer__mini_buffer_hovered = false;
 
 protected: // LOG CLEAR BUTTON
-    bool log_buffer_clear_button_hovered = false;
+    bool _log_buffer__clear_button_hovered = false;
 
     // === FILE LIST ===
 protected:
-    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
-    std::vector<std::string> _file_list_entries = {};
-    int _file_list_selected_index = 0;
-    std::weak_ptr<path_object> _file_list_selected_path_object = {};
-    int _file_list_split_size = 40;
+    std::vector<std::weak_ptr<path_object>> _file_list__filtered_path_objects = {};
+    std::vector<std::string> _file_list__entries = {};
+    int _file_list__selected_index = 0;
+    std::weak_ptr<path_object> _file_list__selected_path_object = {};
+    int _file_list__split_size = 40;
 
 protected: // FILTER
-    std::string _file_list_filter_string = {};
+    std::string _file_list__filter_string = {};
     int _file_list__sort_toggle_a_index = 1;
     int _file_list__sort_toggle_b_index = 0;
 
@@ -61,23 +61,23 @@ protected:
     float _edit_tab__flow_focus_pos_relative = 0;
 
 protected: // EDIT
-    std::string _edit_tab_edit__full_base_name = {};
-    std::string _edit_tab_edit__base_name = {};
-    std::string _edit_tab_edit__name_section = {};
-    std::string _edit_tab_edit__tag_section = {};
-    std::string _edit_tab_edit__extension = {};
+    std::string _edit_tab__edit_full_base_name = {};
+    std::string _edit_tab__edit_base_name = {};
+    std::string _edit_tab__edit_name_section = {};
+    std::string _edit_tab__edit_tag_section = {};
+    std::string _edit_tab__edit_extension = {};
 
 protected: // CMD
-    std::string _edit_tab_cmd__front = {};
-    int _edit_tab_cmd__insert_toggle = 1;
-    std::string _edit_tab_cmd__back = {};
+    std::string _edit_tab__cmd_front = {};
+    int _edit_tab__cmd_insert_toggle = 1;
+    std::string _edit_tab__cmd_back = {};
 
-    std::string _edit_tab_cmd__full_cmd = {};
+    std::string _edit_tab__cmd_full_cmd = {};
 
 protected: // TAGS FILTER
-    std::string _edit_tab_tags_filter__filter_str = {};
-    int _edit_tab_tags_filter__sort_toggle_index_a = 1;
-    int _edit_tab_tags_filter__sort_toggle_index_b = 0;
+    std::string _edit_tab__tags_filter_str = {};
+    int _edit_tab__tags_filter_sort_toggle_index_a = 1;
+    int _edit_tab__tags_filter_sort_toggle_index_b = 0;
 
 protected: // TAG EDITOR
     bool _edit_tab__tag_editor_hovered = false;
@@ -89,7 +89,7 @@ protected:
 
     // === TABS ===
 protected:
-    int _tab_index = 0;
+    int _tabs__index = 0;
 };
 
 } // namespace path_tag_editor
