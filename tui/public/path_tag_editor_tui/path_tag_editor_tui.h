@@ -78,6 +78,9 @@ protected: // TAGS FILTER
     int _edit_tab_tags_filter__sort_toggle_index_a = 1;
     int _edit_tab_tags_filter__sort_toggle_index_b = 0;
 
+protected: // TAG EDITOR
+    bool _edit_tab__tag_editor_hovered = false;
+    
     // === FILES TAB ===
 protected:
     std::string _files_tab__path_input_str = {};

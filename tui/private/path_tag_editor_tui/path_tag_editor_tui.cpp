@@ -1029,7 +1029,29 @@ void path_tag_editor_tui::start_tui()
                 return tag_vertical->Render();
             });
 
-        return tag_editor;
+        Component tag_editor_hoverable = Hoverable(tag_editor,
+                                                   [this, tag_editor](bool hovered)
+                                                   {
+                                                       _edit_tab__tag_editor_hovered = hovered;
+                                                       if (hovered)
+                                                       {
+                                                           tag_editor->TakeFocus();
+                                                       }
+                                                   });
+
+        Component tag_editor_scroll = Renderer(
+            tag_editor_hoverable,
+            [this, tag_editor_hoverable, tag_vertical]()
+            {
+                return tag_editor_hoverable->Render() | xflex |
+                       focusPositionRelative(0, tag_vertical->ChildCount() > 0
+                                                    ? static_cast<float>(tag_vertical->ActiveChild()->Index()) /
+                                                          static_cast<float>(tag_vertical->ChildCount())
+                                                    : 0.f) |
+                       vscroll_indicator | yframe;
+            });
+
+        return tag_editor_scroll;
     }();
 
     Component edit_tab_tags_with_filter =
