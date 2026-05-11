@@ -809,7 +809,18 @@ void path_tag_editor_tui::start_tui()
 
         Component next = Button(
             "Next",
-            [this]() { _file_list__selected_index = (_file_list__selected_index + 1) % _file_list__entries.size(); },
+            [this]()
+            {
+                _file_list__selected_index = (_file_list__selected_index + 1) % _file_list__entries.size();
+                if (_file_list__selected_index < _file_list__filtered_path_objects.size())
+                {
+                    _file_list__selected_path_object = _file_list__filtered_path_objects[_file_list__selected_index];
+                }
+                else
+                {
+                    _file_list__selected_path_object = {};
+                }
+            },
             ButtonOption::Ascii());
 
         Component previous = Button(
@@ -824,6 +835,15 @@ void path_tag_editor_tui::start_tui()
                     {
                         _file_list__selected_index = 0;
                     }
+                }
+
+                if (_file_list__selected_index < _file_list__filtered_path_objects.size())
+                {
+                    _file_list__selected_path_object = _file_list__filtered_path_objects[_file_list__selected_index];
+                }
+                else
+                {
+                    _file_list__selected_path_object = {};
                 }
             },
             ButtonOption::Ascii());
@@ -939,9 +959,26 @@ void path_tag_editor_tui::start_tui()
     {
         InputOption filter_input_option = InputOption::Default();
         filter_input_option.multiline = false;
+        filter_input_option.on_enter = [this]()
+        {
+            if (_edit_tab__tags_filter_str.empty())
+            {
+                return;
+            }
+
+            if (_file_list__selected_path_object.expired())
+            {
+                return;
+            }
+
+            _file_list__selected_path_object.lock()->get_editable_info().add_tag(_edit_tab__tags_filter_str);
+            _edit_tab__tags_filter_str = "";
+        };
+        
         Component filter_input = Input(&_edit_tab__tags_filter_str, "Enter to set filter", filter_input_option);
 
-        Component filter_clear_button = Button("X", [this]() { _edit_tab__tags_filter_str = ""; }, ButtonOption::Ascii());
+        Component filter_clear_button =
+            Button("X", [this]() { _edit_tab__tags_filter_str = ""; }, ButtonOption::Ascii());
 
         Component add_button = Button(
             "+",
@@ -984,8 +1021,9 @@ void path_tag_editor_tui::start_tui()
         Component sort_toggle_b =
             Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab__tags_filter_sort_toggle_index_b);
 
-        return Container::Vertical({Container::Horizontal({filter_input | xflex, filter_clear_button, add_button, remove_button}),
-                                    sort_toggle_a, sort_toggle_b}) |
+        return Container::Vertical(
+                   {Container::Horizontal({filter_input | xflex, filter_clear_button, add_button, remove_button}),
+                    sort_toggle_a, sort_toggle_b}) |
                borderLight | xflex;
     }();
 
