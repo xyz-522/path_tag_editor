@@ -23,7 +23,7 @@ protected:
     std::shared_ptr<path_object_collection> _path_object_collection = {};
 
 protected:
-    // std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
+    std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
     std::vector<std::string> _logs = {};
 
     // === LOG BUFFER ===

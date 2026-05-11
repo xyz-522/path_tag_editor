@@ -65,69 +65,6 @@ void path_tag_editor_tui::start_tui()
     _path_object_collection->add_path("./456__t1_t2_t3.jpg");
     _path_object_collection->add_path("./567__t1_t2_t3.jpg");
 
-    // _filtered_path_objects = _path_object_collection->filter_path_objects();
-
-    // _file_list_entries.clear();
-    // for (const std::weak_ptr<path_object>& po : _filtered_path_objects)
-    // {
-    //     if (po.expired())
-    //     {
-    //         _file_list_entries.emplace_back("INVALID");
-    //         continue;
-    //     }
-
-    //     _file_list_entries.emplace_back(po.lock()->get_raw_info().get_full_base_name());
-    // }
-
-    _logs.emplace_back("Valty &&Val...1");
-    _logs.emplace_back("Valty &&Val...2");
-    _logs.emplace_back("Valty &&Val...3");
-    _logs.emplace_back("Valty &&Val...4");
-    _logs.emplace_back("Valty &&Val...5");
-    _logs.emplace_back("Valty &&Val...6");
-    _logs.emplace_back("Valty &&Val...7");
-    _logs.emplace_back("Valty &&Val...8");
-    _logs.emplace_back("Valty &&Val...asd");
-    _logs.emplace_back("Valty &&Val...asdddd");
-    _logs.emplace_back("Valty &&Val...wwqewqeq");
-    _logs.emplace_back("Valty &&Val...cxvxcv");
-    _logs.emplace_back("Valty &&Val...1");
-    _logs.emplace_back("Valty &&Val...2");
-    _logs.emplace_back("Valty &&Val...3");
-    _logs.emplace_back("Valty &&Val...4");
-    _logs.emplace_back("Valty &&Val...5");
-    _logs.emplace_back("Valty &&Val...6");
-    _logs.emplace_back("Valty &&Val...7");
-    _logs.emplace_back("Valty &&Val...8");
-    _logs.emplace_back("Valty &&Val...asd");
-    _logs.emplace_back("Valty &&Val...asdddd");
-    _logs.emplace_back("Valty &&Val...wwqewqeq");
-    _logs.emplace_back("Valty &&Val...cxvxcv");
-    _logs.emplace_back("Valty &&Val...1");
-    _logs.emplace_back("Valty &&Val...2");
-    _logs.emplace_back("Valty &&Val...3");
-    _logs.emplace_back("Valty &&Val...4");
-    _logs.emplace_back("Valty &&Val...5");
-    _logs.emplace_back("Valty &&Val...6");
-    _logs.emplace_back("Valty &&Val...7");
-    _logs.emplace_back("Valty &&Val...8");
-    _logs.emplace_back("Valty &&Val...asd");
-    _logs.emplace_back("Valty &&Val...asdddd");
-    _logs.emplace_back("Valty &&Val...wwqewqeq");
-    _logs.emplace_back("Valty &&Val...cxvxcv");
-    _logs.emplace_back("Valty &&Val...1");
-    _logs.emplace_back("Valty &&Val...2");
-    _logs.emplace_back("Valty &&Val...3");
-    _logs.emplace_back("Valty &&Val...4");
-    _logs.emplace_back("Valty &&Val...5");
-    _logs.emplace_back("Valty &&Val...6");
-    _logs.emplace_back("Valty &&Val...7");
-    _logs.emplace_back("Valty &&Val...8");
-    _logs.emplace_back("Valty &&Val...asd");
-    _logs.emplace_back("Valty &&Val...asdddd");
-    _logs.emplace_back("Valty &&Val...wwqewqeq");
-    _logs.emplace_back("Valty &&Val...cxvxcv");
-
     ScreenInteractive screen = ScreenInteractive::Fullscreen();
 
     // === LOG BUFFER ===
@@ -319,17 +256,17 @@ void path_tag_editor_tui::start_tui()
         MenuOption file_list_menu_option = MenuOption::Vertical();
         file_list_menu_option.entries = &_file_list_entries;
         file_list_menu_option.selected = &_file_list_selected_index;
-        // file_list_menu_option.on_change = [this]()
-        // {
-        //     if (_file_list_selected_index < _filtered_path_objects.size())
-        //     {
-        //         _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
-        //     }
-        //     else
-        //     {
-        //         _file_list_selected_path_object = {};
-        //     }
-        // };
+        file_list_menu_option.on_change = [this]()
+        {
+            if (_file_list_selected_index < _filtered_path_objects.size())
+            {
+                _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+            }
+            else
+            {
+                _file_list_selected_path_object = {};
+            }
+        };
 
         Component file_list_menu = Menu(file_list_menu_option);
 
@@ -338,8 +275,8 @@ void path_tag_editor_tui::start_tui()
             [this, file_list_menu]()
             {
                 // === FILTER PATH OBJECTS ===
-                std::vector<std::weak_ptr<path_object>> filtered_path_objects = {};
-                filtered_path_objects.reserve(_path_object_collection->get_path_objects().size());
+                // std::vector<std::weak_ptr<path_object>> _filtered_path_objects = {};
+                _filtered_path_objects.reserve(_path_object_collection->get_path_objects().size());
 
                 const auto filter_func = [this]()
                 {
@@ -477,11 +414,11 @@ void path_tag_editor_tui::start_tui()
                     }
                 }();
 
-                filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
+                _filtered_path_objects = _path_object_collection->filter_path_objects(filter_func, sort_func);
 
                 // === CREATE MENU ENTRIES ===
                 _file_list_entries.clear();
-                for (const std::weak_ptr<path_object>& po : filtered_path_objects)
+                for (const std::weak_ptr<path_object>& po : _filtered_path_objects)
                 {
                     if (po.expired())
                     {
@@ -494,20 +431,20 @@ void path_tag_editor_tui::start_tui()
                     }
                 }
 
-                // === UPDATE SELECTED INDEX ===
+                // === UPDATE SELECTED INDEX AND PATH OBJECT ===
 
                 // perfer select the same path object after refresh
                 bool same_path_object_found = false;
                 if (!_file_list_selected_path_object.expired())
                 {
-                    for (size_t i = 0; i < filtered_path_objects.size(); ++i)
+                    for (size_t i = 0; i < _filtered_path_objects.size(); ++i)
                     {
-                        if (filtered_path_objects[i].expired())
+                        if (_filtered_path_objects[i].expired())
                         {
                             continue;
                         }
 
-                        if (filtered_path_objects[i].lock() == _file_list_selected_path_object.lock())
+                        if (_filtered_path_objects[i].lock() == _file_list_selected_path_object.lock())
                         {
                             _file_list_selected_index = i;
                             same_path_object_found = true;
@@ -525,10 +462,9 @@ void path_tag_editor_tui::start_tui()
                     }
                 }
 
-                // === UPDATE SELECTED PATH OBJECT ===
-                if (_file_list_selected_index < filtered_path_objects.size())
+                if (_file_list_selected_index < _filtered_path_objects.size())
                 {
-                    _file_list_selected_path_object = filtered_path_objects[_file_list_selected_index];
+                    _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
                 }
                 else
                 {
