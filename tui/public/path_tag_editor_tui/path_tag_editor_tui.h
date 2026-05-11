@@ -63,6 +63,24 @@ protected:
     std::string _edit_tab_edit__tag_section = {};
     std::string _edit_tab_edit__extension = {};
 
+    // === EDIT TAB CMD ===
+protected:
+    std::string _edit_tab_cmd__front = {};
+    int _edit_tab_cmd__insert_toggle = 1;
+    std::string _edit_tab_cmd__back = {};
+
+    std::string _edit_tab_cmd__full_cmd = {};
+
+    // === EDIT TAB TAGS FILTER ===
+protected:
+    std::string _edit_tab_tags_filter__filter_str = {};
+    int _edit_tab_tags_filter__sort_toggle_index_a = 1;
+    int _edit_tab_tags_filter__sort_toggle_index_b = 0;
+
+    // === EDIT TAB ===
+protected:
+    int _edit_tab__tags_split_size = 40;
+
     // === TABS ===
 protected:
     int _tab_index = 0;

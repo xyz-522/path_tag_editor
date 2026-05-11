@@ -8,6 +8,7 @@
 #include "ftxui/dom/elements.hpp"
 #include "ftxui/dom/table.hpp"
 #include "ftxui/util/ref.hpp"
+#include "path_object.h"
 #include "path_object_collection.h"
 
 #include <algorithm>
@@ -15,8 +16,10 @@
 #include <cstdlib>
 #include <format>
 #include <functional>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace path_tag_editor
@@ -205,8 +208,12 @@ void path_tag_editor_tui::start_tui()
     Component log_buffer_mini = [this, log_buffer]()
     {
         // === BUFFER ===
-        Component log_buffer_mini =
-            Renderer([this]() { return text(_logs.empty() ? "" : std::to_string(_logs.size() - 1) + "| " + _logs.back()) | borderLight | xflex; });
+        Component log_buffer_mini = Renderer(
+            [this]()
+            {
+                return text(_logs.empty() ? "" : std::to_string(_logs.size() - 1) + "| " + _logs.back()) | borderLight |
+                       xflex;
+            });
 
         Component log_buffer_mini_hoverable =
             Hoverable(log_buffer_mini, [this](bool hovered) { log_buffer_mini_hovered = hovered; });
@@ -326,7 +333,6 @@ void path_tag_editor_tui::start_tui()
 
     Component file_list_with_filter = Container::Vertical({file_list_filter, file_list});
 
-#warning make file panels
     Component edit_tab_edit = [this]()
     {
         const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
@@ -652,7 +658,19 @@ void path_tag_editor_tui::start_tui()
 
         Component next = Button(
             "Next",
-            [this]() { _file_list_selected_index = (_file_list_selected_index + 1) % _file_list_entries.size(); },
+            [this]()
+            {
+                _file_list_selected_index = (_file_list_selected_index + 1) % _file_list_entries.size();
+
+                if (_file_list_selected_index < _filtered_path_objects.size())
+                {
+                    _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+                }
+                else
+                {
+                    _file_list_selected_path_object = {};
+                }
+            },
             ButtonOption::Ascii());
 
         Component previous = Button(
@@ -668,6 +686,15 @@ void path_tag_editor_tui::start_tui()
                         _file_list_selected_index = 0;
                     }
                 }
+
+                if (_file_list_selected_index < _filtered_path_objects.size())
+                {
+                    _file_list_selected_path_object = _filtered_path_objects[_file_list_selected_index];
+                }
+                else
+                {
+                    _file_list_selected_path_object = {};
+                }
             },
             ButtonOption::Ascii());
 
@@ -677,10 +704,156 @@ void path_tag_editor_tui::start_tui()
                borderLight | xflex;
     }();
 
+    Component edit_tab_cmd = [this]()
+    {
+        Component front_cmd = Input(&_edit_tab_cmd__front, "No front cmd");
+        Component insert_toggle = Toggle(ConstStringListRef({"None", "Raw", "Edited"}), &_edit_tab_cmd__insert_toggle);
+        Component back_cmd = Input(&_edit_tab_cmd__back, "No back cmd");
+
+        Component cmd = Renderer(
+            [this]()
+            {
+                const std::string insert_str = [this]() -> std::string
+                {
+                    if (_file_list_selected_path_object.expired())
+                    {
+                        return "";
+                    }
+
+                    switch (_edit_tab_cmd__insert_toggle)
+                    {
+                    case 0:
+                        return "";
+                    case 1:
+                        return _file_list_selected_path_object.lock()->get_raw_path().string();
+                    case 2:
+                        return _file_list_selected_path_object.lock()->get_edited_path().string();
+                    default:
+                        return "";
+                    }
+                }();
+
+                _edit_tab_cmd__full_cmd = _edit_tab_cmd__front + insert_str + _edit_tab_cmd__back;
+                return text(_edit_tab_cmd__full_cmd);
+            });
+
+        Component run_button = Button(
+            "Run",
+            [this]()
+            {
+                int result = std::system(_edit_tab_cmd__full_cmd.c_str());
+                _logs.emplace_back("run cmd: " + _edit_tab_cmd__full_cmd + ": \nresult: " + std::to_string(result));
+            },
+            ButtonOption::Ascii());
+
+        return Container::Vertical({front_cmd, insert_toggle, back_cmd, Renderer([]() { return separator(); }),
+                                    Container::Horizontal({cmd | xflex, run_button})}) |
+               borderLight | xflex;
+    }();
+
+    Component edit_tab_flow = Container::Vertical({edit_tab_edit, edit_tab_buttons, edit_tab_cmd}) | flex;
+
+    Component edit_tag_tags_filter = [this]()
+    {
+        InputOption filter_input_option = InputOption::Default();
+        filter_input_option.multiline = false;
+        Component filter_input = Input(&_edit_tab_tags_filter__filter_str, "Enter to set filter", filter_input_option);
+
+        Component sort_toggle_a =
+            Toggle(ConstStringListRef({"None", "A-Z"}), &_edit_tab_tags_filter__sort_toggle_index_a);
+        Component sort_toggle_b =
+            Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab_tags_filter__sort_toggle_index_b);
+
+        return Container::Vertical({filter_input, sort_toggle_a, sort_toggle_b}) | borderLight | xflex;
+    }();
+
+    Component edit_tab_tags = [this]()
+    {
+        Component tag_vertical = Container::Vertical({});
+        Component tag_editor = Renderer(
+            tag_vertical,
+            [this, tag_vertical]()
+            {
+                tag_vertical->DetachAllChildren();
+
+                // === HANDLE NOTHING SELECTED ===
+                if (_file_list_selected_path_object.expired())
+                {
+                    tag_vertical->Add(Renderer([this]() { return text("Nothing selected"); }) | xflex);
+                    return tag_vertical->Render();
+                }
+
+                // === FILTER ALL TAGS ===
+                std::unordered_set<std::string> filtered_tags;
+                filtered_tags.reserve(_path_object_collection->get_path_objects().size() * 5);
+
+                for (const std::shared_ptr<path_object>& po : _path_object_collection->get_path_objects())
+                {
+                    filtered_tags.insert(po->get_raw_info().get_tags().begin(), po->get_raw_info().get_tags().end());
+                    filtered_tags.insert(po->get_editable_info().get_tags().begin(),
+                                         po->get_editable_info().get_tags().end());
+                }
+
+                if (!_edit_tab_tags_filter__filter_str.empty())
+                {
+                    std::erase_if(filtered_tags, [this](const std::string& tag)
+                                  { return tag.find(_edit_tab_tags_filter__filter_str) == tag.npos; });
+                }
+
+                // === SORT TAGS ===
+                std::vector<std::string> ordered_tags;
+                ordered_tags.reserve(filtered_tags.size());
+                ordered_tags.insert(ordered_tags.end(), filtered_tags.begin(), filtered_tags.end());
+
+                if (_edit_tab_tags_filter__sort_toggle_index_a == 1)
+                {
+                    if (_edit_tab_tags_filter__sort_toggle_index_b == 0)
+                    {
+                        std::sort(ordered_tags.begin(), ordered_tags.end());
+                    }
+                    else
+                    {
+                        std::sort(ordered_tags.begin(), ordered_tags.end(), std::greater<std::string>());
+                    }
+                }
+
+                // === CREATE CHECK BOXES ===
+                const std::shared_ptr<path_object> po = _file_list_selected_path_object.lock();
+
+                for (const std::string& tag : ordered_tags)
+                {
+                    CheckboxOption checkbox_option = CheckboxOption::Simple();
+                    checkbox_option.label = tag;
+                    checkbox_option.checked = po->get_editable_info().get_tags().contains(tag);
+                    checkbox_option.on_change = [tag, po]()
+                    {
+                        if (po->get_editable_info().get_tags().contains(tag))
+                        {
+                            po->get_editable_info().remove_tag(tag);
+                        }
+                        else
+                        {
+                            po->get_editable_info().add_tag(tag);
+                        }
+                    };
+
+                    tag_vertical->Add(Checkbox(checkbox_option) | xflex);
+                }
+
+                return tag_vertical->Render();
+            });
+
+        return tag_editor;
+    }();
+
+    Component edit_tab_tags_with_filter = Container::Vertical({edit_tag_tags_filter, edit_tab_tags}) | flex;
+
+#warning make file panels
+
     Component a2 = Button("affd", []() {});
     Component a3 = Button("aqweqwed", []() {});
 
-    Component edit_tab = Container::Vertical({edit_tab_edit, edit_tab_buttons});
+    Component edit_tab = ResizableSplitRight(edit_tab_tags_with_filter, edit_tab_flow, &_edit_tab__tags_split_size);
 
     Component tab = [this, edit_tab, a2, a3]()
     {
