@@ -12,6 +12,10 @@ path_object::path_object(const std::filesystem::path& path) : _raw_path(path)
 }
 
 const std::filesystem::path& path_object::get_raw_path() const { return _raw_path; }
+std::filesystem::path path_object::get_edited_path() const
+{
+    return _raw_path.parent_path() / _editable_info.get_full_base_name();
+}
 const path_object_info& path_object::get_raw_info() const { return _raw_info; }
 path_object_info& path_object::get_editable_info() { return _editable_info; }
 
@@ -32,7 +36,8 @@ bool path_object::apply_editable_info(std::string* error_msg)
         {
             if (error_msg)
             {
-                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() + ": raw path not exist: " + _raw_path.string() + "\n";
+                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() +
+                              ": raw path not exist: " + _raw_path.string() + "\n";
             }
             return false;
         }
@@ -41,7 +46,8 @@ bool path_object::apply_editable_info(std::string* error_msg)
         {
             if (error_msg)
             {
-                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() + ": path already exists: " + new_path.string() + "\n";
+                *error_msg += "rename failed: " + _raw_path.string() + " to " + new_path.string() +
+                              ": path already exists: " + new_path.string() + "\n";
             }
             return false;
         }

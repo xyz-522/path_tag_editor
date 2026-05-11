@@ -14,6 +14,7 @@ public:
 
 public:
     const std::filesystem::path& get_raw_path() const;
+    std::filesystem::path get_edited_path() const;
     const path_object_info& get_raw_info() const;
     path_object_info& get_editable_info();
 
