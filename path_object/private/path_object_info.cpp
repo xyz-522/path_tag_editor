@@ -185,7 +185,7 @@ void path_object_info::_parse_tags_from_tag_section()
     {
         return;
     }
-    
+
     std::string tag_section_to_split = _tag_section;
     size_t tag_split_pos = std::string::npos;
     do
@@ -210,18 +210,14 @@ void path_object_info::_build_tag_section_from_tags()
 {
     _tag_section = "";
 
-    auto it = _tags.begin();
-    while (it != _tags.end())
+    for (auto it = _tags.begin(); it != _tags.end(); ++it)
     {
-        if (!_tag_section.empty())
-        {
-            _tag_section += *it;
-        }
-
-        if ((++it) != _tags.end())
+        if (it != _tags.begin())
         {
             _tag_section += normal_delimiter;
         }
+
+        _tag_section += *it;
     }
 }
 
