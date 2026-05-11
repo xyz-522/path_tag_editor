@@ -213,6 +213,12 @@ void path_object_info::_build_tag_section_from_tags()
 
 void path_object_info::_build_base_name_from_name_section_and_tag_section()
 {
+    if (_tag_section.empty())
+    {
+        _base_name = _name_section;
+        return;
+    }
+    
     _base_name = _name_section + section_delimiter + _tag_section;
 }
 
