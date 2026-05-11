@@ -219,6 +219,9 @@ void path_tag_editor_tui::start_tui()
 
         Component filter_input = Input(&_file_list__filter_string, "Enter to set filter", filter_input_option);
 
+        Component filter_input_clear_button =
+            Button("X", [this]() { _file_list__filter_string = ""; }, ButtonOption::Ascii());
+
         Component sort_toggle_a =
             Toggle(ConstStringListRef({"None", "A-Z", "Ext", "Dirty"}), &_file_list__sort_toggle_a_index);
         Component sort_toggle_b = Toggle(ConstStringListRef({
@@ -228,7 +231,9 @@ void path_tag_editor_tui::start_tui()
                                          &_file_list__sort_toggle_b_index);
 
         Component file_list_filter_with_sort =
-            Container::Vertical({filter_input, sort_toggle_a, sort_toggle_b}) | borderLight;
+            Container::Vertical({Container::Horizontal({filter_input | xflex, filter_input_clear_button}),
+                                 sort_toggle_a, sort_toggle_b}) |
+            borderLight;
 
         return file_list_filter_with_sort;
     }();
@@ -936,6 +941,8 @@ void path_tag_editor_tui::start_tui()
         filter_input_option.multiline = false;
         Component filter_input = Input(&_edit_tab__tags_filter_str, "Enter to set filter", filter_input_option);
 
+        Component filter_clear_button = Button("X", [this]() { _edit_tab__tags_filter_str = ""; }, ButtonOption::Ascii());
+
         Component add_button = Button(
             "+",
             [this]()
@@ -977,7 +984,7 @@ void path_tag_editor_tui::start_tui()
         Component sort_toggle_b =
             Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab__tags_filter_sort_toggle_index_b);
 
-        return Container::Vertical({Container::Horizontal({filter_input | xflex, add_button, remove_button}),
+        return Container::Vertical({Container::Horizontal({filter_input | xflex, filter_clear_button, add_button, remove_button}),
                                     sort_toggle_a, sort_toggle_b}) |
                borderLight | xflex;
     }();
