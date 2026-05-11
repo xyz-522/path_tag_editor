@@ -1124,7 +1124,7 @@ void path_tag_editor_tui::start_tui()
             ButtonOption::Ascii());
 
         return Container::Vertical(
-            {files_input | xflex,
+            {files_input | xflex | size(ftxui::HEIGHT, ftxui::GREATER_THAN, _files_tab__path_input_min_height),
              Container::Vertical({add_button, remove_selected_button, remove_all_button}) | borderLight | xflex});
     }();
 

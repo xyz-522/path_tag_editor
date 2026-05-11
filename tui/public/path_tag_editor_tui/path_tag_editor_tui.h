@@ -80,9 +80,10 @@ protected: // TAGS FILTER
 
 protected: // TAG EDITOR
     bool _edit_tab__tag_editor_hovered = false;
-    
+
     // === FILES TAB ===
 protected:
+    static const int _files_tab__path_input_min_height = 10;
     std::string _files_tab__path_input_str = {};
 
     // === TABS ===
