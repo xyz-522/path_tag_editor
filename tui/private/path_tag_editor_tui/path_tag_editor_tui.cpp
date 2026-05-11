@@ -24,6 +24,24 @@
 namespace path_tag_editor
 {
 
+std::weak_ptr<path_object_collection> path_tag_editor_tui::get_path_object_collection() const
+{
+    return _path_object_collection;
+}
+
+void path_tag_editor_tui::add_path(const std::filesystem::path& path)
+{
+    if (std::filesystem::exists(path))
+    {
+        _path_object_collection->add_path(path);
+        _logs.emplace_back("add path: " + path.string());
+    }
+    else
+    {
+        _logs.emplace_back("add path failed: " + path.string() + ": \npath does not exist");
+    }
+}
+
 void path_tag_editor_tui::start_tui()
 {
     using namespace ftxui;
@@ -1113,6 +1131,8 @@ void path_tag_editor_tui::start_tui()
                         }
                     }
                 }
+
+                _files_tab__path_input_str.clear();
             },
             ButtonOption::Ascii());
 
