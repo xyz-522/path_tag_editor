@@ -180,14 +180,28 @@ void path_object_info::_parse_tag_section_from_base_name()
 void path_object_info::_parse_tags_from_tag_section()
 {
     _tags.clear();
-    std::string tag_section_to_split = _tag_section;
-    size_t tag_split_pos = tag_section_to_split.find(normal_delimiter);
-    while (tag_split_pos != std::string::npos)
+
+    if (_tag_section.empty())
     {
-        _tags.insert(tag_section_to_split.substr(0, tag_split_pos));
-        tag_section_to_split = tag_section_to_split.substr(tag_split_pos + normal_delimiter.length());
-        tag_split_pos = tag_section_to_split.find(normal_delimiter);
+        return;
     }
+    
+    std::string tag_section_to_split = _tag_section;
+    size_t tag_split_pos = std::string::npos;
+    do
+    {
+        tag_split_pos = tag_section_to_split.find(normal_delimiter);
+        if (tag_split_pos != std::string::npos)
+        {
+            _tags.insert(tag_section_to_split.substr(0, tag_split_pos));
+            tag_section_to_split = tag_section_to_split.substr(tag_split_pos + normal_delimiter.length());
+            // tag_split_pos = tag_section_to_split.find(normal_delimiter);
+        }
+        else if (!tag_section_to_split.empty())
+        {
+            _tags.insert(tag_section_to_split);
+        }
+    } while (tag_split_pos != std::string::npos);
 }
 
 // ======
@@ -218,7 +232,7 @@ void path_object_info::_build_base_name_from_name_section_and_tag_section()
         _base_name = _name_section;
         return;
     }
-    
+
     _base_name = _name_section + section_delimiter + _tag_section;
 }
 
