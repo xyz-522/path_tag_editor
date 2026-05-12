@@ -96,6 +96,7 @@ bool path_object_info::operator!=(const path_object_info& other) const { return 
 
 void path_object_info::_on_full_base_name_changed()
 {
+    // parse down 
     _parse_base_name_from_full_base_name();
     _parse_extension_from_full_base_name();
 
@@ -107,34 +108,71 @@ void path_object_info::_on_full_base_name_changed()
 
 void path_object_info::_on_base_name_changed()
 {
+    // build up
+    _build_full_base_name_from_base_name_and_extension();
+
+    // parse down
+    _parse_base_name_from_full_base_name();
+    _parse_extension_from_full_base_name();
     _parse_name_section_from_base_name();
     _parse_tag_section_from_base_name();
-
     _parse_tags_from_tag_section();
-
-    _build_full_base_name_from_base_name_and_extension();
 }
 
-void path_object_info::_on_extension_changed() { _build_full_base_name_from_base_name_and_extension(); }
+void path_object_info::_on_extension_changed()
+{
+    // build up
+    _build_full_base_name_from_base_name_and_extension();
+
+    // parse down
+    _parse_base_name_from_full_base_name();
+    _parse_extension_from_full_base_name();
+    _parse_name_section_from_base_name();
+    _parse_tag_section_from_base_name();
+    _parse_tags_from_tag_section();
+}
 
 void path_object_info::_on_name_section_changed()
 {
+    // build up
     _build_base_name_from_name_section_and_tag_section();
     _build_full_base_name_from_base_name_and_extension();
+
+    // parse down
+    _parse_base_name_from_full_base_name();
+    _parse_extension_from_full_base_name();
+    _parse_name_section_from_base_name();
+    _parse_tag_section_from_base_name();
+    _parse_tags_from_tag_section();
 }
 
 void path_object_info::_on_tag_section_changed()
 {
-    _parse_tags_from_tag_section();
+    // build up
     _build_base_name_from_name_section_and_tag_section();
     _build_full_base_name_from_base_name_and_extension();
+
+    // parse down
+    _parse_base_name_from_full_base_name();
+    _parse_extension_from_full_base_name();
+    _parse_name_section_from_base_name();
+    _parse_tag_section_from_base_name();
+    _parse_tags_from_tag_section();
 }
 
 void path_object_info::_on_tags_changed()
 {
+    // build up
     _build_tag_section_from_tags();
     _build_base_name_from_name_section_and_tag_section();
     _build_full_base_name_from_base_name_and_extension();
+
+    // parse down
+    _parse_base_name_from_full_base_name();
+    _parse_extension_from_full_base_name();
+    _parse_name_section_from_base_name();
+    _parse_tag_section_from_base_name();
+    _parse_tags_from_tag_section();
 }
 
 // ======
