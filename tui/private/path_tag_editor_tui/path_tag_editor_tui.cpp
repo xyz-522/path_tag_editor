@@ -1159,7 +1159,7 @@ void path_tag_editor_tui::start_tui()
     }();
 
     Component edit_tab_tags_with_filter =
-        Container::Vertical({edit_tag_tags_filter | xflex, edit_tab_tags | xflex}) | xflex;
+        Container::Vertical({edit_tag_tags_filter | xflex, edit_tab_tags | flex}) | xflex;
 
 #pragma endregion
 
