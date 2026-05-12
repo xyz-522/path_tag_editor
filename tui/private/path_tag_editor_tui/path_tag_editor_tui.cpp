@@ -79,7 +79,7 @@ void path_tag_editor_tui::start_tui()
                                                {
                                                    return log_buffer->Render() |
                                                           focusPositionRelative(0, _log_buffer__focus_pos_relative) |
-                                                          vscroll_indicator | yframe | borderLight | xflex |
+                                                          vscroll_indicator | yframe | borderHeavy | xflex |
                                                           size(ftxui::HEIGHT, ftxui::LESS_THAN, _log_buffer__height);
                                                });
 
@@ -1077,7 +1077,7 @@ void path_tag_editor_tui::start_tui()
                                                      [](unsigned char c) { return std::tolower(c); });
                                       std::transform(lower_filter.begin(), lower_filter.end(), lower_filter.begin(),
                                                      [](unsigned char c) { return std::tolower(c); });
-                                      
+
                                       return lower_tag.find(lower_filter) == tag.npos;
                                   });
                 }
@@ -1254,7 +1254,8 @@ void path_tag_editor_tui::start_tui()
 
     Component workspace = ResizableSplitLeft(file_list_with_filter, tabs, &_file_list__split_size);
 
-    Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
+    // Component workspace_with_log_buffer = Container::Stacked({log_buffer, workspace});
+    Component workspace_with_log_buffer = Modal(workspace, log_buffer, &_log_buffer__expanded);
 
     Component tui_root = Container::Vertical({workspace_with_log_buffer | flex, log_buffer_mini_with_clear_button});
 
