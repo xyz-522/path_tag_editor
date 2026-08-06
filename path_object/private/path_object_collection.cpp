@@ -2,6 +2,7 @@
 #include "path_object.h"
 #include <algorithm>
 #include <memory>
+#include <unordered_map>
 
 namespace path_tag_editor
 {
@@ -58,6 +59,57 @@ bool path_object_collection::apply_all_path_object_editable_info(std::string* er
 
     return result;
     ;
+}
+
+// ======
+
+std::unordered_map<std::string, size_t> path_object_collection::get_relevance_for_tag(const std::string& tag) const
+{
+    std::unordered_map<std::string, size_t> result;
+
+    for (const std::shared_ptr<path_object>& po : _path_objects)
+    {
+        if (po->get_editable_info().has_tag(tag))
+        {
+            for (const std::string& relevant_tag : po->get_editable_info().get_tags())
+            {
+                if (result.contains(relevant_tag))
+                {
+                    result[relevant_tag] += 1;
+                }
+                else
+                {
+                    result[relevant_tag] = 1;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+std::unordered_map<std::string, size_t>
+path_object_collection::get_relevance_for_tags(const std::unordered_set<std::string>& tags) const
+{
+    std::unordered_map<std::string, size_t> result;
+
+    for (const std::string& t : tags)
+    {
+        const std::unordered_map<std::string, size_t>& t_result = get_relevance_for_tag(t);
+        for (const auto& [tag, count] : t_result)
+        {
+            if (result.contains(tag))
+            {
+                result[tag] += count;
+            }
+            else
+            {
+                result[tag] = count;
+            }
+        }
+    }
+
+    return result;
 }
 
 std::unordered_set<std::shared_ptr<path_object>>& path_object_collection::get_path_objects() { return _path_objects; }

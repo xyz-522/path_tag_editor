@@ -18,6 +18,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <unordered_set>
 #include <vector>
 
@@ -278,17 +279,14 @@ void path_tag_editor_tui::start_tui()
                             std::string lower_full_base_name = po->get_raw_info().get_full_base_name();
                             std::string lower_filter_string = _file_list__filter_string;
 
-                            std::transform(lower_full_base_name.begin(),
-                                           lower_full_base_name.end(),
+                            std::transform(lower_full_base_name.begin(), lower_full_base_name.end(),
                                            lower_full_base_name.begin(),
                                            [](unsigned char c) { return std::tolower(c); });
-                            std::transform(lower_filter_string.begin(),
-                                           lower_filter_string.end(),
+                            std::transform(lower_filter_string.begin(), lower_filter_string.end(),
                                            lower_filter_string.begin(),
                                            [](unsigned char c) { return std::tolower(c); });
 
-                            return lower_full_base_name.find(lower_filter_string) !=
-                                   std::string::npos;
+                            return lower_full_base_name.find(lower_filter_string) != std::string::npos;
                         });
                 }();
 
@@ -1029,7 +1027,7 @@ void path_tag_editor_tui::start_tui()
             ButtonOption::Ascii());
 
         Component sort_toggle_a =
-            Toggle(ConstStringListRef({"None", "A-Z"}), &_edit_tab__tags_filter_sort_toggle_index_a);
+            Toggle(ConstStringListRef({"None", "A-Z", "Relevance"}), &_edit_tab__tags_filter_sort_toggle_index_a);
         Component sort_toggle_b =
             Toggle(ConstStringListRef({"Asc", "Desc"}), &_edit_tab__tags_filter_sort_toggle_index_b);
 
@@ -1087,7 +1085,7 @@ void path_tag_editor_tui::start_tui()
                 ordered_tags.reserve(filtered_tags.size());
                 ordered_tags.insert(ordered_tags.end(), filtered_tags.begin(), filtered_tags.end());
 
-                if (_edit_tab__tags_filter_sort_toggle_index_a == 1)
+                if (_edit_tab__tags_filter_sort_toggle_index_a == 1) // A-Z
                 {
                     if (_edit_tab__tags_filter_sort_toggle_index_b == 0)
                     {
@@ -1096,6 +1094,62 @@ void path_tag_editor_tui::start_tui()
                     else
                     {
                         std::sort(ordered_tags.begin(), ordered_tags.end(), std::greater<std::string>());
+                    }
+                }
+                else if (_edit_tab__tags_filter_sort_toggle_index_a == 2) // Relevance
+                {
+                    const std::unordered_set<std::string>& current_selected_file_tags =
+                        _file_list__selected_path_object.lock()->get_editable_info().get_tags();
+
+                    // calc relevance
+                    const std::unordered_map<std::string, size_t>& tag_relevance =
+                        _path_object_collection->get_relevance_for_tags(current_selected_file_tags);
+
+                    if (_edit_tab__tags_filter_sort_toggle_index_b == 0)
+                    {
+                        std::sort(ordered_tags.begin(), ordered_tags.end(),
+                                  [&tag_relevance](const std::string& a, const std::string& b)
+                                  {
+                                      if (tag_relevance.contains(a) && tag_relevance.contains(b))
+                                      {
+                                          return tag_relevance.at(a) > tag_relevance.at(b);
+                                      }
+                                      else if (tag_relevance.contains(a))
+                                      {
+                                          return true;
+                                      }
+                                      else if (tag_relevance.contains(b))
+                                      {
+                                          return false;
+                                      }
+                                      else
+                                      {
+                                          return a < b;
+                                      }
+                                  });
+                    }
+                    else
+                    {
+                        std::sort(ordered_tags.begin(), ordered_tags.end(),
+                                  [&tag_relevance](const std::string& a, const std::string& b)
+                                  {
+                                      if (tag_relevance.contains(a) && tag_relevance.contains(b))
+                                      {
+                                          return tag_relevance.at(a) < tag_relevance.at(b);
+                                      }
+                                      else if (tag_relevance.contains(a))
+                                      {
+                                          return false;
+                                      }
+                                      else if (tag_relevance.contains(b))
+                                      {
+                                          return true;
+                                      }
+                                      else
+                                      {
+                                          return a > b;
+                                      }
+                                  });
                     }
                 }
 

@@ -69,6 +69,7 @@ const std::string& path_object_info::get_extension() const { return _extension; 
 const std::string& path_object_info::get_name_section() const { return _name_section; }
 const std::string& path_object_info::get_tag_section() const { return _tag_section; }
 const std::unordered_set<std::string>& path_object_info::get_tags() const { return _tags; }
+bool path_object_info::has_tag(const std::string& tag) const { return _tags.contains(tag); }
 
 // ======
 

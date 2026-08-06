@@ -1,6 +1,7 @@
 #pragma once
 
 #include "path_object.h"
+#include <cstddef>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -32,6 +33,10 @@ public:
 public:
     bool has_any_dirty_path_object_editable_info() const;
     bool apply_all_path_object_editable_info(std::string* error_msg);
+
+public:
+    std::unordered_map<std::string, size_t> get_relevance_for_tag(const std::string& tag) const;
+    std::unordered_map<std::string, size_t> get_relevance_for_tags(const std::unordered_set<std::string>& tags) const;
 
 public:
     std::unordered_set<std::shared_ptr<path_object>>& get_path_objects();
