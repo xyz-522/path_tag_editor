@@ -4,9 +4,15 @@
 
 namespace path_tag_editor
 {
-_path_tag_editor_tui_::_path_tag_editor_tui_() { _log_buffer_mini = std::make_shared<log_buffer_mini>(); }
+_path_tag_editor_tui_::_path_tag_editor_tui_()
+{
+    _log_buffer_mini = std::make_shared<log_buffer_mini>();
+}
 
-Component _path_tag_editor_tui_::build_widget() { return _log_buffer_mini->build_widget(); }
+Component _path_tag_editor_tui_::build_widget()
+{
+    return _log_buffer_mini->build_widget();
+}
 
 void _path_tag_editor_tui_::start_tui()
 {

@@ -18,6 +18,10 @@ AccessModifierOffset: -4
 AlignAfterOpenBracket: true
 AlignArrayOfStructures: Left
 
+MaxEmptyLinesToKeep: 2
+
+AllowShortFunctionsOnASingleLine: InlineOnly
+
 ### (\\) align
 
 AlignConsecutiveAssignments:
