@@ -20,6 +20,9 @@ public:
     _path_tag_editor_tui_();
 
 public:
+    
+
+public:
     virtual Component build_widget() override;
 
 public:

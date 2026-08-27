@@ -14,6 +14,7 @@ public:
 
 public:
     virtual void set_file_list(const std::shared_ptr<file_list>& file_list) override;
+    virtual void set_log_buffer(const std::shared_ptr<log_buffer_base>& log_buffer) override;
 
 public:
     virtual Component build_widget() override;
