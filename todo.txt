@@ -1,5 +1,7 @@
-optimized widget 
-clear tags button 
+[-] optimized widget 
+    - add file operation to edit flow 
+    - add scroll to edit flow 
+[x] clear tags button 
 custom delimiter 
-advanced command line 
+[x] advanced command line 
 utility tools 
