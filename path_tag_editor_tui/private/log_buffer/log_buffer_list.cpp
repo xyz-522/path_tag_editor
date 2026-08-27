@@ -15,7 +15,7 @@ log_buffer_list::log_buffer_list()
     : _is_visible(false)
     , _is_hovered(false)
     , _scroll_speed(5.f)
-    , _focus_pos_relative(0.0f)
+    , _focus_pos_relative(1.0f)
 {
 }
 
