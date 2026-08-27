@@ -1,6 +1,7 @@
 #pragma once
 
 #include "edit_panel/edit_panel_base.h"
+#include "path_object.h"
 #include <string>
 
 namespace path_tag_editor
@@ -32,6 +33,9 @@ protected:
 
     bool _auto_run_on_selected_changed;
     bool _auto_run_only_on_valid_selection;
+
+protected:
+    std::weak_ptr<path_object> _last_selected_path_object;
 };
 
 } // namespace path_tag_editor

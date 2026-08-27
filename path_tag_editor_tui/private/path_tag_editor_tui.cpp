@@ -49,7 +49,7 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
 #pragma endregion
 }
 
-void _path_tag_editor_tui_::add_path(std::filesystem::path& path)
+void _path_tag_editor_tui_::add_path(const std::filesystem::path& path)
 {
     if (std::filesystem::exists(path))
     {

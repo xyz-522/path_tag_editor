@@ -26,7 +26,7 @@ public:
     virtual Component build_widget() override;
 
 public:
-    void add_path(std::filesystem::path& path);
+    void add_path(const std::filesystem::path& path);
     void start_tui();
 
 protected:

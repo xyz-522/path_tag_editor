@@ -20,6 +20,12 @@ int main(int argc, char** argv)
 #else
 
     _path_tag_editor_tui_ tui = _path_tag_editor_tui_();
+
+    for (int i = 1; i < argc; i++)
+    {
+        tui.add_path(argv[i]);
+    }
+
     tui.start_tui();
 
 #endif

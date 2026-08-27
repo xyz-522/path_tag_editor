@@ -5,7 +5,7 @@ namespace path_tag_editor
 {
 
 edit_cmd::edit_cmd()
-    : _cmd_front("")
+    : _cmd_front("start ")
     , _cmd_insert_type_toggle(1)
     , _cmd_back("")
     , _cmd_full("")
