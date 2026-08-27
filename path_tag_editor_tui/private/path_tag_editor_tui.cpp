@@ -21,6 +21,7 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
     _log_buffer_mini = std::make_shared<log_buffer_mini_with_clear_button>();
     _log_buffer_list = std::make_shared<log_buffer_list>();
     _file_list = std::make_shared<file_list>();
+    _edit_panel = std::make_shared<edit_panel>();
 
 #pragma endregion
 
@@ -41,6 +42,7 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
 
 
     _file_list->set_path_object_collection(_path_object_collection);
+    _edit_panel->set_file_list(_file_list);
 
 #pragma endregion
 }
@@ -61,7 +63,7 @@ void _path_tag_editor_tui_::add_path(std::filesystem::path& path)
 Component _path_tag_editor_tui_::build_widget()
 {
     Component workspace =
-        ResizableSplitLeft(_file_list->build_widget(), Button("placeholder", [this]() {}), &_file_list_split_size);
+        ResizableSplitLeft(_file_list->build_widget(), _edit_panel->build_widget(), &_file_list_split_size);
 
     Component workspace_with_log_list =
         Container::Tab({workspace, _log_buffer_list->build_widget()}, &_workspace_tab_index);

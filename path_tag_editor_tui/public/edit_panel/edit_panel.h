@@ -1,0 +1,25 @@
+#pragma once
+
+#include "edit_panel/edit_panel_base.h"
+
+#include "edit_panel/file_info_editor.h"
+
+namespace path_tag_editor
+{
+
+class edit_panel : public edit_panel_base
+{
+public:
+    edit_panel();
+
+public:
+    virtual void set_file_list(const std::shared_ptr<file_list>& file_list) override;
+
+public:
+    virtual Component build_widget() override;
+
+protected:
+    std::shared_ptr<file_info_editor> _file_info_editor;
+};
+
+}
