@@ -168,4 +168,37 @@ Component edit_cmd::build_widget()
            borderLight | xflex;
 }
 
+
+const std::string& path_tag_editor::edit_cmd::get_front_cmd() const
+{
+    return _cmd_front;
+}
+
+void path_tag_editor::edit_cmd::set_front_cmd(const std::string& cmd)
+{
+    _cmd_front = cmd;
+}
+
+
+const std::string& path_tag_editor::edit_cmd::get_back_cmd() const
+{
+    return _cmd_back;
+}
+
+void path_tag_editor::edit_cmd::set_back_cmd(const std::string& cmd)
+{
+    _cmd_back = cmd;
+}
+
+
+const std::string& path_tag_editor::edit_cmd::get_full_cmd() const
+{
+    return _cmd_full;
+}
+
+const std::string& path_tag_editor::edit_cmd::get_cmd_display() const
+{
+    return _cmd_display;
+}
+
 } // namespace path_tag_editor

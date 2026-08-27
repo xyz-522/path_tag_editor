@@ -42,9 +42,9 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
 
 
     _file_list->set_path_object_collection(_path_object_collection);
-    
+
     _edit_panel->set_file_list(_file_list);
-    _edit_panel->set_log_buffer(_log_buffer_list);
+    _edit_panel->set_log_buffer(_log_buffer_mini);
 
 #pragma endregion
 }
