@@ -28,11 +28,11 @@ Component log_buffer_list::build_widget()
             int log_index = 0;
             for (const std::string& log_str : _logs)
             {
-                log_text_elements.emplace_back(paragraph(std::to_string(log_index) + " | " + log_str) | xflex);
+                log_text_elements.emplace_back(paragraph(std::to_string(log_index) + " | " + log_str) | xflex_grow);
                 ++log_index;
             }
 
-            return vbox(log_text_elements) | xflex;
+            return vbox(log_text_elements) | flex_grow;
         });
 
     Component log_buffer_list_scroll = Renderer(log_buffer_list,
@@ -40,7 +40,7 @@ Component log_buffer_list::build_widget()
                                                 {
                                                     return log_buffer_list->Render() |
                                                            focusPositionRelative(0, get_focus_pos_relative()) |
-                                                           vscroll_indicator | yframe | borderHeavy | xflex | yflex;
+                                                           vscroll_indicator | yframe | borderHeavy | flex_grow;
                                                 });
 
     Component log_buffer_list_scroll_hoverable = Hoverable(log_buffer_list_scroll,
@@ -51,7 +51,7 @@ Component log_buffer_list::build_widget()
                                                                {
                                                                    log_buffer_list_scroll->TakeFocus();
                                                                }
-                                                           }) | flex;
+                                                           }) | flex_grow;
 
     Component log_buffer_list_scroll_interactive = CatchEvent(
         log_buffer_list_scroll_hoverable,
@@ -80,12 +80,12 @@ Component log_buffer_list::build_widget()
             }
 
             return false;
-        }) | flex;
+        }) | flex_grow;
 
     Component log_buffer_list_scroll_interactive_maybe =
-        Maybe(log_buffer_list_scroll_interactive | clear_under | flex, [this]() { return is_visible(); }) | flex;
+        Maybe(log_buffer_list_scroll_interactive | clear_under | flex_grow, [this]() { return is_visible(); }) | flex_grow;
 
-    return log_buffer_list_scroll_interactive_maybe;
+    return log_buffer_list_scroll_interactive_maybe | flex_grow;
 }
 
 

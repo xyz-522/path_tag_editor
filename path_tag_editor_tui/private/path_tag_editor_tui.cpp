@@ -6,7 +6,8 @@
 namespace path_tag_editor
 {
 _path_tag_editor_tui_::_path_tag_editor_tui_()
-    :_file_list_split_size(40)
+    : _file_list_split_size(40)
+    , _workspace_tab_index(0)
 {
 #pragma region create path object collection
 
@@ -31,8 +32,12 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
     _log_buffer_mini->on_log_cleared([this](const std::shared_ptr<log_buffer_base>&)
                                      { _log_buffer_list->clear_log(); });
 
-    _log_buffer_mini->on_buffer_clicked([this](const std::shared_ptr<log_buffer_mini>&)
-                                        { _log_buffer_list->set_visible(!_log_buffer_list->is_visible()); });
+    _log_buffer_mini->on_buffer_clicked(
+        [this](const std::shared_ptr<log_buffer_mini>&)
+        {
+            _log_buffer_list->set_visible(!_log_buffer_list->is_visible());
+            _workspace_tab_index = _log_buffer_list->is_visible() ? 1 : 0;
+        });
 
 
     _file_list->set_path_object_collection(_path_object_collection);
@@ -55,9 +60,11 @@ void _path_tag_editor_tui_::add_path(std::filesystem::path& path)
 
 Component _path_tag_editor_tui_::build_widget()
 {
-    Component workspace = ResizableSplitLeft(_file_list->build_widget(), Button("placeholder", [this]() {}), &_file_list_split_size);
+    Component workspace =
+        ResizableSplitLeft(_file_list->build_widget(), Button("placeholder", [this]() {}), &_file_list_split_size);
 
-    Component workspace_with_log_list = Modal(workspace, _log_buffer_list->build_widget(), _log_buffer_list->get_mutable_visible_state());
+    Component workspace_with_log_list =
+        Container::Tab({workspace, _log_buffer_list->build_widget()}, &_workspace_tab_index);
 
     Component tui = Container::Vertical({workspace_with_log_list | flex, _log_buffer_mini->build_widget()});
 

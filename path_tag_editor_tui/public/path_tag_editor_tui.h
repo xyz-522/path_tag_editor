@@ -35,6 +35,7 @@ protected:
 
 protected:
     int _file_list_split_size;
+    int _workspace_tab_index;
 };
 
 } // namespace path_tag_editor
