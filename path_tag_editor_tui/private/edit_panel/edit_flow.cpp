@@ -7,7 +7,7 @@ namespace path_tag_editor
 
 edit_flow::edit_flow()
 {
-    _file_info_editor = std::make_shared<file_info_editor>();
+    _file_info_editor = std::make_shared<edit_info>();
     _edit_buttons = std::make_shared<edit_buttons>();
     _edit_cmd = std::make_shared<edit_cmd>();
     _edit_cmd_auto_run = std::make_shared<edit_cmd_auto_run>();

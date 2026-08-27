@@ -1,4 +1,4 @@
-#include "edit_panel/file_info_editor.h"
+#include "edit_panel/edit_info.h"
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/component/component_base.hpp"
@@ -9,7 +9,7 @@
 namespace path_tag_editor
 {
 
-file_info_editor::file_info_editor()
+edit_info::edit_info()
     : _edit_full_base_name("")
     , _edit_base_name("")
     , _edit_name_section("")
@@ -18,7 +18,7 @@ file_info_editor::file_info_editor()
 {
 }
 
-Component file_info_editor::build_widget()
+Component edit_info::build_widget()
 {
     // === DIRTY ===
     Component dirty = Renderer(

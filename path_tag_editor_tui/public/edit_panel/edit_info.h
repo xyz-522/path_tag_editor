@@ -5,10 +5,10 @@
 namespace path_tag_editor
 {
 
-class file_info_editor : public edit_panel_base
+class edit_info : public edit_panel_base
 {
 public:
-    file_info_editor();
+    edit_info();
 
 public:
     virtual Component build_widget() override;

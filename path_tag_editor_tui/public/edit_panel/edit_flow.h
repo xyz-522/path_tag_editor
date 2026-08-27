@@ -2,7 +2,7 @@
 
 #include "edit_panel/edit_panel_base.h"
 
-#include "edit_panel/file_info_editor.h"
+#include "edit_panel/edit_info.h"
 #include "edit_panel/edit_buttons.h"
 #include "edit_cmd.h"
 #include "edit_cmd_auto_run.h"
@@ -23,7 +23,7 @@ public:
     virtual Component build_widget() override;
 
 protected:
-    std::shared_ptr<file_info_editor> _file_info_editor;
+    std::shared_ptr<edit_info> _file_info_editor;
     std::shared_ptr<edit_buttons> _edit_buttons;
     std::shared_ptr<edit_cmd> _edit_cmd;
     std::shared_ptr<edit_cmd_auto_run> _edit_cmd_auto_run;
