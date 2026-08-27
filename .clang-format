@@ -6,7 +6,7 @@ BasedOnStyle: LLVM
 
 BreakBeforeBraces: Allman
 ColumnLimit: 120
-PointerAlignment: Left
+
 
 ### indent and spaces
 
@@ -22,7 +22,11 @@ MaxEmptyLinesToKeep: 2
 
 AllowShortFunctionsOnASingleLine: InlineOnly
 
-### (\\) align
+BreakConstructorInitializers: BeforeComma
+
+### align
+PointerAlignment: Left
+ReferenceAlignment: Left
 
 AlignConsecutiveAssignments:
   Enabled: false

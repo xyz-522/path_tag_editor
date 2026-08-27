@@ -22,6 +22,7 @@ public:
 
 protected:
     std::shared_ptr<log_buffer_mini> _log_buffer_mini;
+    std::shared_ptr<log_buffer_list> _log_buffer_list;
 };
 
 } // namespace path_tag_editor
