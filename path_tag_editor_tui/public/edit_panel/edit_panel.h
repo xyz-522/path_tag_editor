@@ -1,6 +1,6 @@
 #pragma once
 
-#include "edit_flow.h"
+#include "edit_panel/edit_flow/edit_flow.h"
 #include "edit_panel/edit_panel_base.h"
 
 #include <memory>

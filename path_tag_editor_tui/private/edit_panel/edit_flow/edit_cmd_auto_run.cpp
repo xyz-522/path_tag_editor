@@ -1,4 +1,4 @@
-#include "edit_panel/edit_cmd_auto_run.h"
+#include "edit_panel/edit_flow/edit_cmd_auto_run.h"
 #include "ftxui/component/component.hpp"
 #include "ftxui/dom/elements.hpp"
 

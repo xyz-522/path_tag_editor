@@ -2,10 +2,10 @@
 
 #include "edit_panel/edit_panel_base.h"
 
-#include "edit_panel/edit_info.h"
-#include "edit_panel/edit_buttons.h"
-#include "edit_cmd.h"
-#include "edit_cmd_auto_run.h"
+#include "edit_panel/edit_flow/edit_info.h"
+#include "edit_panel/edit_flow/edit_buttons.h"
+#include "edit_panel/edit_flow/edit_cmd.h"
+#include "edit_panel/edit_flow/edit_cmd_auto_run.h"
 
 namespace path_tag_editor
 {

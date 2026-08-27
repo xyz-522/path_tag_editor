@@ -1,4 +1,4 @@
-#include "edit_panel/edit_info.h"
+#include "edit_panel/edit_flow/edit_info.h"
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/component/component_base.hpp"

@@ -1,4 +1,4 @@
-#include "edit_panel/edit_buttons.h"
+#include "edit_panel/edit_flow/edit_buttons.h"
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/component/component_base.hpp"

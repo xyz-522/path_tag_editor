@@ -1,4 +1,4 @@
-#include "edit_panel/edit_cmd.h"
+#include "edit_panel/edit_flow/edit_cmd.h"
 #include "ftxui/component/component.hpp"
 
 namespace path_tag_editor
