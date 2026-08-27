@@ -59,7 +59,7 @@ Component _path_tag_editor_tui_::build_widget()
 
     Component workspace_with_log_list = Modal(workspace, _log_buffer_list->build_widget(), _log_buffer_list->get_mutable_visible_state());
 
-    Component tui = Container::Vertical({workspace_with_log_list | flex, _log_buffer_mini->build_widget()}) | flex;
+    Component tui = Container::Vertical({workspace_with_log_list | flex, _log_buffer_mini->build_widget()});
 
     return tui;
 }

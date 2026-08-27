@@ -83,7 +83,7 @@ Component log_buffer_list::build_widget()
         }) | flex;
 
     Component log_buffer_list_scroll_interactive_maybe =
-        Maybe(log_buffer_list_scroll_interactive | clear_under, [this]() { return is_visible(); }) | flex;
+        Maybe(log_buffer_list_scroll_interactive | clear_under | flex, [this]() { return is_visible(); }) | flex;
 
     return log_buffer_list_scroll_interactive_maybe;
 }

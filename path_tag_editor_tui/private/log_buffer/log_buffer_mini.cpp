@@ -85,7 +85,7 @@ Component log_buffer_mini_with_clear_button::build_widget()
                                                       {
                                                           if (event.mouse().button == Mouse::Left)
                                                           {
-                                                              _logs.clear();
+                                                              clear_log();
                                                           }
                                                           return true;
                                                       }
