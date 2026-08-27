@@ -6,7 +6,7 @@ namespace path_tag_editor
 {
 _path_tag_editor_tui_::_path_tag_editor_tui_()
 {
-    _log_buffer_mini = std::make_shared<log_buffer_mini>();
+    _log_buffer_mini = std::make_shared<log_buffer_mini_with_clear_button>();
 }
 
 Component _path_tag_editor_tui_::build_widget()

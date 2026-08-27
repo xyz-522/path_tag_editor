@@ -25,4 +25,20 @@ protected:
     delegate_on_buffer_clicked _on_buffer_clicked;
 };
 
+
+class log_buffer_mini_with_clear_button : public log_buffer_mini
+{
+public:
+    log_buffer_mini_with_clear_button();
+
+public:
+    virtual Component build_widget() override;
+
+public:
+    bool is_clear_button_hovered() const;
+
+    protected:
+    bool _is_clear_button_hovered;
+};
+
 } // namespace path_tag_editor
