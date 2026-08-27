@@ -1,14 +1,17 @@
 
-#include "ftxui/component/component_base.hpp"
+#pragma once
 
-#include <functional>
+#include "ftxui/component/component_base.hpp"
+#include <memory>
+
 
 namespace path_tag_editor
 {
 
 using namespace ftxui;
 
-class widget
+template <typename Derived>
+class widget : public std::enable_shared_from_this<Derived>
 {
 public:
     widget() = default;

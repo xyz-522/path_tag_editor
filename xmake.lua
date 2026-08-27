@@ -19,4 +19,4 @@ end
 -- add_requires("ftxui", {system=false})
 -- add_ldflags("/NODEFAULTLIB:MSVCP140D", {force = true})
 
-includes("platform", "config", "path_object", "tui", "main")
+includes("platform", "config", "path_object", "tui", "path_tag_editor_tui", "main")
