@@ -1,9 +1,13 @@
 #pragma once
 
+#include "path_object_collection.h"
 #include "widget/widget.h"
 
 #include "log_buffer/log_buffer_list.h"
 #include "log_buffer/log_buffer_mini.h"
+#include "file_list/file_list.h"
+
+#include <filesystem>
 #include <memory>
 
 namespace path_tag_editor
@@ -18,11 +22,19 @@ public:
     virtual Component build_widget() override;
 
 public:
+    void add_path(std::filesystem::path& path);
     void start_tui();
+
+protected:
+    std::shared_ptr<path_object_collection> _path_object_collection;
 
 protected:
     std::shared_ptr<log_buffer_mini> _log_buffer_mini;
     std::shared_ptr<log_buffer_list> _log_buffer_list;
+    std::shared_ptr<file_list> _file_list;
+
+protected:
+    int _file_list_split_size;
 };
 
 } // namespace path_tag_editor

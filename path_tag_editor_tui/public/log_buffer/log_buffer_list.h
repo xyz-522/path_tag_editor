@@ -16,6 +16,7 @@ public:
 public:
     bool is_visible() const;
     void set_visible(bool visible);
+    bool* get_mutable_visible_state();
 
     bool is_hovered() const;
 

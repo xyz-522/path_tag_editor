@@ -4,6 +4,7 @@
 #include "ftxui/component/component_base.hpp"
 #include "ftxui/component/event.hpp"
 #include "ftxui/component/mouse.hpp"
+#include "ftxui/dom/elements.hpp"
 
 #include <algorithm>
 
@@ -39,7 +40,7 @@ Component log_buffer_list::build_widget()
                                                 {
                                                     return log_buffer_list->Render() |
                                                            focusPositionRelative(0, get_focus_pos_relative()) |
-                                                           vscroll_indicator | yframe | borderHeavy | xflex | yflex;                                                         
+                                                           vscroll_indicator | yframe | borderHeavy | xflex | yflex;
                                                 });
 
     Component log_buffer_list_scroll_hoverable = Hoverable(log_buffer_list_scroll,
@@ -50,7 +51,7 @@ Component log_buffer_list::build_widget()
                                                                {
                                                                    log_buffer_list_scroll->TakeFocus();
                                                                }
-                                                           });
+                                                           }) | flex;
 
     Component log_buffer_list_scroll_interactive = CatchEvent(
         log_buffer_list_scroll_hoverable,
@@ -79,15 +80,12 @@ Component log_buffer_list::build_widget()
             }
 
             return false;
-        });
+        }) | flex;
 
-    Component log_buffer_list_scroll_interactive_with_filler =
-        Container::Vertical({Renderer([]() { return filler(); }), log_buffer_list_scroll_interactive | clear_under});
+    Component log_buffer_list_scroll_interactive_maybe =
+        Maybe(log_buffer_list_scroll_interactive | clear_under, [this]() { return is_visible(); }) | flex;
 
-    Component log_buffer_list_scroll_interactive_with_filler_maybe =
-        Maybe(log_buffer_list_scroll_interactive_with_filler, [this]() { return is_visible(); });
-
-    return log_buffer_list_scroll_interactive_with_filler_maybe;
+    return log_buffer_list_scroll_interactive_maybe;
 }
 
 
@@ -99,6 +97,11 @@ bool log_buffer_list::is_visible() const
 void log_buffer_list::set_visible(bool visible)
 {
     _is_visible = visible;
+}
+
+bool* log_buffer_list::get_mutable_visible_state()
+{
+    return &_is_visible;
 }
 
 
