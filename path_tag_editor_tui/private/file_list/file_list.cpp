@@ -106,7 +106,9 @@ Component file_list::build_widget()
                             vscroll_indicator | yframe;
                  });
 
-    return file_list_menu_scroll;
+    Component file_list_with_filter = Container::Vertical({filter, file_list_menu_scroll});
+
+    return file_list_with_filter;
 }
 
 
