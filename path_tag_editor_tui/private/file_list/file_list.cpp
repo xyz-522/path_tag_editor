@@ -128,4 +128,39 @@ std::weak_ptr<path_object> file_list::get_selected_path_object() const
 }
 
 
+void file_list::select_next()
+{
+    _selected_file_index = (_selected_file_index + 1) % _file_list_entries.size();
+    if (_selected_file_index < _filtered_path_objects.size())
+    {
+        _selected_path_object = _filtered_path_objects[_selected_file_index];
+    }
+    else
+    {
+        _selected_path_object = {};
+    }
+}
+
+void file_list::select_previous()
+{
+    --_selected_file_index;
+    if (_selected_file_index < 0)
+    {
+        _selected_file_index = _file_list_entries.size() - 1;
+        if (_selected_file_index < 0)
+        {
+            _selected_file_index = 0;
+        }
+    }
+
+    if (_selected_file_index < _filtered_path_objects.size())
+    {
+        _selected_path_object = _filtered_path_objects[_selected_file_index];
+    }
+    else
+    {
+        _selected_path_object = {};
+    }
+}
+
 } // namespace path_tag_editor

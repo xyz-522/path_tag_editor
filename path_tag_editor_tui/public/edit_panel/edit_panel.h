@@ -3,6 +3,9 @@
 #include "edit_panel/edit_panel_base.h"
 
 #include "edit_panel/file_info_editor.h"
+#include "edit_panel/edit_buttons.h"
+
+#include <memory>
 
 namespace path_tag_editor
 {
@@ -21,6 +24,7 @@ public:
 
 protected:
     std::shared_ptr<file_info_editor> _file_info_editor;
+    std::shared_ptr<edit_buttons> _edit_buttons;
 };
 
 }
