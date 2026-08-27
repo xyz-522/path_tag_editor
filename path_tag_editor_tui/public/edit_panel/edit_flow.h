@@ -1,0 +1,32 @@
+#pragma once
+
+#include "edit_panel/edit_panel_base.h"
+
+#include "edit_panel/file_info_editor.h"
+#include "edit_panel/edit_buttons.h"
+#include "edit_cmd.h"
+#include "edit_cmd_auto_run.h"
+
+namespace path_tag_editor
+{
+
+class edit_flow : public edit_panel_base
+{
+public:
+    edit_flow();
+
+public:
+    virtual void set_file_list(const std::shared_ptr<file_list>& file_list) override;
+    virtual void set_log_buffer(const std::shared_ptr<log_buffer_base>& log_buffer) override;
+
+public:
+    virtual Component build_widget() override;
+
+protected:
+    std::shared_ptr<file_info_editor> _file_info_editor;
+    std::shared_ptr<edit_buttons> _edit_buttons;
+    std::shared_ptr<edit_cmd> _edit_cmd;
+    std::shared_ptr<edit_cmd_auto_run> _edit_cmd_auto_run;
+};
+
+} // namespace path_tag_editor
