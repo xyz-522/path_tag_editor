@@ -1,0 +1,5 @@
+optimized widget 
+clear tags button 
+custom delimiter 
+advanced command line 
+utility tools 
