@@ -10,6 +10,7 @@ edit_panel::edit_panel()
 {
     _file_info_editor = std::make_shared<file_info_editor>();
     _edit_buttons = std::make_shared<edit_buttons>();
+    _edit_cmd = std::make_shared<edit_cmd>();
 }
 
 void edit_panel::set_file_list(const std::shared_ptr<file_list>& file_list)
@@ -18,6 +19,7 @@ void edit_panel::set_file_list(const std::shared_ptr<file_list>& file_list)
 
     _file_info_editor->set_file_list(file_list);
     _edit_buttons->set_file_list(file_list);
+    _edit_cmd->set_file_list(file_list);
 }
 
 void edit_panel::set_log_buffer(const std::shared_ptr<log_buffer_base>& log_buffer)
@@ -26,11 +28,12 @@ void edit_panel::set_log_buffer(const std::shared_ptr<log_buffer_base>& log_buff
 
     _file_info_editor->set_log_buffer(log_buffer);
     _edit_buttons->set_log_buffer(log_buffer);
+    _edit_cmd->set_log_buffer(log_buffer);
 }
 
 Component edit_panel::build_widget()
 {
-    return Container::Vertical({_file_info_editor->build_widget(), _edit_buttons->build_widget()});
+    return Container::Vertical({_file_info_editor->build_widget(), _edit_buttons->build_widget(), _edit_cmd->build_widget()});
 }
 
 
