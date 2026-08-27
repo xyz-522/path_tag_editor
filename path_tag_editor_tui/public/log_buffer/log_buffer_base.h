@@ -11,7 +11,7 @@
 namespace path_tag_editor
 {
 
-class log_buffer_base : public widget<log_buffer_base>
+class log_buffer_base : public widget
 {
 public:
     using delegate_on_log_added = std::function<void(const std::shared_ptr<log_buffer_base>&, size_t, const std::string&)>;

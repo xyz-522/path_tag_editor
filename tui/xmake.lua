@@ -5,7 +5,7 @@ target("tui")
 
     add_files("private/**.cpp")
 
-    add_deps("platform", "config", "path_object")
+    add_deps("utilities", "platform", "config", "path_object")
 
     -- add_defines("FTXUI_SHARED") 
     -- add_packages("ftxui")
