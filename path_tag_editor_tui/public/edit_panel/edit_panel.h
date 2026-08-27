@@ -1,7 +1,9 @@
 #pragma once
 
-#include "edit_panel/edit_flow/edit_flow.h"
 #include "edit_panel/edit_panel_base.h"
+
+#include "edit_panel/edit_flow/edit_flow.h"
+#include "tag_list/tag_list.h"
 
 #include <memory>
 
@@ -22,6 +24,8 @@ public:
 
 protected:
     std::shared_ptr<edit_flow> _edit_flow;
+    std::shared_ptr<tag_list> _tag_list;
+    int _tag_list_split_size;
 };
 
 }
