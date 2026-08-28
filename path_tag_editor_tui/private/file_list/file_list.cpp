@@ -47,8 +47,8 @@ Component file_list::build_widget()
                 }
                 else
                 {
-                    _file_list_entries.emplace_back(std::string(po.lock()->is_editable_info_dirty() ? "*" : "") +
-                                                    po.lock()->get_raw_info().get_full_base_name());
+                    _file_list_entries.emplace_back(po.lock()->get_raw_info().get_full_base_name() +
+                                                    std::string(po.lock()->is_editable_info_dirty() ? "*" : ""));
                 }
             }
 
