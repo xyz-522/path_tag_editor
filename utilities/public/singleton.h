@@ -19,6 +19,6 @@ public:
 protected:
     singleton() = default;
     virtual ~singleton() = default;
-}
+};
 
-}; // namespace path_tag_editor
+} // namespace path_tag_editor
