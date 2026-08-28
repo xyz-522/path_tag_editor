@@ -5,7 +5,7 @@
 
 namespace path_tag_editor
 {
-_path_tag_editor_tui_::_path_tag_editor_tui_()
+path_tag_editor_tui::path_tag_editor_tui()
     : _file_list_split_size(40)
     , _workspace_tab_index(0)
 {
@@ -49,7 +49,7 @@ _path_tag_editor_tui_::_path_tag_editor_tui_()
 #pragma endregion
 }
 
-void _path_tag_editor_tui_::add_path(const std::filesystem::path& path)
+void path_tag_editor_tui::add_path(const std::filesystem::path& path)
 {
     if (std::filesystem::exists(path))
     {
@@ -62,7 +62,7 @@ void _path_tag_editor_tui_::add_path(const std::filesystem::path& path)
     }
 }
 
-Component _path_tag_editor_tui_::build_widget()
+Component path_tag_editor_tui::build_widget()
 {
     Component workspace =
         ResizableSplitLeft(_file_list->build_widget(), _edit_panel->build_widget(), &_file_list_split_size);
@@ -75,7 +75,7 @@ Component _path_tag_editor_tui_::build_widget()
     return tui;
 }
 
-void _path_tag_editor_tui_::start_tui()
+void path_tag_editor_tui::start_tui()
 {
     for (int i = 0; i < 100; i++)
     {

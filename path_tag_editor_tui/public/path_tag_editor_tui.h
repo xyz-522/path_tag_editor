@@ -14,10 +14,10 @@
 namespace path_tag_editor
 {
 
-class _path_tag_editor_tui_ : public widget
+class path_tag_editor_tui : public widget
 {
 public:
-    _path_tag_editor_tui_();
+    path_tag_editor_tui();
 
 public:
     
