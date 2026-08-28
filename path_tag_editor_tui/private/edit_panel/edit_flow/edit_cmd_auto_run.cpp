@@ -30,28 +30,7 @@ Component edit_cmd_auto_run::build_widget()
     Component cmd = Renderer(
         [this]()
         {
-            const std::string insert_str = [this]() -> std::string
-            {
-                if (!get_file_list() || get_file_list()->get_selected_path_object().expired())
-                {
-                    return "";
-                }
-
-                switch (_cmd_insert_type_toggle)
-                {
-                case 0: // None
-                    return "";
-                case 1: // Raw
-                    return get_file_list()->get_selected_path_object().lock()->get_raw_path().string();
-                case 2: // Edited
-                    return get_file_list()->get_selected_path_object().lock()->get_edited_path().string();
-                default:
-                    return "";
-                }
-            }();
-
-            _cmd_full = _cmd_front + insert_str + _cmd_back;
-
+            update_cmd();
             return text(_cmd_full);
         });
 
@@ -91,6 +70,7 @@ Component edit_cmd_auto_run::build_widget()
                         if (!_auto_run_only_on_valid_selection ||
                             !get_file_list()->get_selected_path_object().expired())
                         {
+                            update_cmd();
                             int result = std::system(_cmd_full.c_str());
                             log_if_buffer_valid("run cmd: " + _cmd_full + ": \nresult: " + std::to_string(result));
                         }
@@ -134,5 +114,31 @@ const std::string& edit_cmd_auto_run::get_full_cmd() const
 {
     return _cmd_full;
 }
+
+
+void edit_cmd_auto_run::update_cmd()
+{
+                const std::string insert_str = [this]() -> std::string
+            {
+                if (!get_file_list() || get_file_list()->get_selected_path_object().expired())
+                {
+                    return "";
+                }
+
+                switch (_cmd_insert_type_toggle)
+                {
+                case 0: // None
+                    return "";
+                case 1: // Raw
+                    return get_file_list()->get_selected_path_object().lock()->get_raw_path().string();
+                case 2: // Edited
+                    return get_file_list()->get_selected_path_object().lock()->get_edited_path().string();
+                default:
+                    return "";
+                }
+            }();
+
+            _cmd_full = _cmd_front + insert_str + _cmd_back;
+    }
 
 } // namespace path_tag_editor

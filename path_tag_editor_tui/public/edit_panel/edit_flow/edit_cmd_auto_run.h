@@ -24,6 +24,9 @@ public:
 
     const std::string& get_full_cmd() const;
 
+public:
+    void update_cmd();
+
 protected:
     std::string _cmd_front;
     int _cmd_insert_type_toggle;
