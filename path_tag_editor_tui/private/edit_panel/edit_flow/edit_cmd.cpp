@@ -1,12 +1,16 @@
 #include "edit_panel/edit_flow/edit_cmd.h"
 #include "ftxui/component/component.hpp"
+#include "path_object.h"
+#include <unordered_set>
 
 namespace path_tag_editor
 {
 
 edit_cmd::edit_cmd()
     : _cmd_front("start ")
-    , _cmd_insert_type_toggle(1)
+    , _cmd_insert_filter_toggle(1)
+    , _cmd_insert_dirty_toggle(0)
+    , _cmd_insert_type_toggle(0)
     , _cmd_back("")
     , _cmd_full("")
     , _cmd_display("")
@@ -18,6 +22,7 @@ Component edit_cmd::build_widget()
     Component front_cmd = Input(&_cmd_front, "No front cmd");
     Component insert_filter_toggle =
         Toggle(ConstStringListRef({"None", "Selected", "All", "Filtered"}), &_cmd_insert_filter_toggle);
+    Component insert_dirty_toggle = Toggle(ConstStringListRef({"All", "Dirty", "Clean"}), &_cmd_insert_dirty_toggle);
     Component insert_type_toggle = Toggle(ConstStringListRef({
                                               "Raw",
                                               "Edited",
@@ -28,128 +33,137 @@ Component edit_cmd::build_widget()
     Component cmd = Renderer(
         [this]()
         {
-            const std::string insert_str = [this]() -> std::string
+            const auto get_insert_str = [this](std::string& insert_str, std::string& insert_display_str)
             {
-                switch (_cmd_insert_filter_toggle)
+                insert_str.clear();
+                insert_display_str.clear();
+
+                std::unordered_set<std::shared_ptr<path_object>> path_objects_to_insert;
+                std::string display_str_abbv;
+
+                switch (_cmd_insert_filter_toggle) // Filter
                 {
                 case 0: // None
-                    return "";
+                    display_str_abbv += "None";
+                    break;
+
                 case 1: // Selected
-                {
                     if (!get_file_list() || get_file_list()->get_selected_path_object().expired())
                     {
-                        return "";
+                        break;
                     }
 
-                    switch (_cmd_insert_type_toggle)
-                    {
-                    case 0: // Raw
-                        return get_file_list()->get_selected_path_object().lock()->get_raw_path().string();
-                    case 1: // Edited
-                        return get_file_list()->get_selected_path_object().lock()->get_edited_path().string();
-                    default:
-                        return "";
-                    }
-                }
+                    path_objects_to_insert.emplace(get_file_list()->get_selected_path_object());
+
+                    display_str_abbv += "Selected";
+
+                    break;
+
                 case 2: // All
-                {
                     if (!get_file_list() || !get_file_list()->get_path_object_collection())
                     {
-                        return "";
+                        break;
                     }
 
-                    const std::unordered_set<std::shared_ptr<path_object>>& path_objects =
-                        get_file_list()->get_path_object_collection()->get_path_objects();
+                    path_objects_to_insert = get_file_list()->get_path_object_collection()->get_path_objects();
 
-                    switch (_cmd_insert_type_toggle)
-                    {
-                    case 0: // Raw
-                    {
-                        std::string result = "";
-                        for (const std::shared_ptr<path_object>& po : path_objects)
-                        {
-                            result += po->get_raw_path().string() + " ";
-                        }
-                        return result;
-                    }
-                    case 1: // Edited
-                    {
-                        std::string result = "";
-                        for (const std::shared_ptr<path_object>& po : path_objects)
-                        {
-                            result += po->get_edited_path().string() + " ";
-                        }
-                        return result;
-                    }
-                    default:
-                        return "";
-                    }
-                }
+                    display_str_abbv += "All";
+
+                    break;
+
                 case 3: // Filtered
-                {
                     if (!get_file_list())
                     {
-                        return "";
+                        break;
                     }
 
-                    const std::vector<std::weak_ptr<path_object>>& filtered_path_objects =
-                        get_file_list()->get_filtered_path_objects();
+                    for (const std::weak_ptr<path_object>& po : get_file_list()->get_filtered_path_objects())
+                    {
+                        if (!po.expired())
+                        {
+                            path_objects_to_insert.emplace(po);
+                        }
+                    }
 
+                    display_str_abbv += "Filtered";
+
+                    break;
+
+                default:
+                    break;
+                }
+
+                switch (_cmd_insert_dirty_toggle) // Dirty
+                {
+                case 0: // All
+                    display_str_abbv += " All";
+                    break;
+                case 1: // Dirty
+                    std::erase_if(path_objects_to_insert,
+                                  [](const std::shared_ptr<path_object>& po) { return !po->is_editable_info_dirty(); });
+
+                    display_str_abbv += " Dirty";
+                    break;
+                case 2: // Clean
+                    std::erase_if(path_objects_to_insert,
+                                  [](const std::shared_ptr<path_object>& po) { return po->is_editable_info_dirty(); });
+
+                    display_str_abbv += " Clean";
+                    break;
+                default:
+                    break;
+                }
+
+                switch (_cmd_insert_type_toggle) // Type
+                {
+                case 0: // Raw
+                    for (const std::shared_ptr<path_object>& po : path_objects_to_insert)
+                    {
+                        insert_str += po->get_raw_path().string() + " ";
+                    }
+
+                    display_str_abbv += " Raw";
+                    break;
+                case 1: // Edited
+                    for (const std::shared_ptr<path_object>& po : path_objects_to_insert)
+                    {
+                        insert_str += po->get_edited_path().string() + " ";
+                    }
+
+                    display_str_abbv += " Edited";
+                    break;
+                default:
+                    break;
+                }
+
+                // determine display str
+                if (path_objects_to_insert.empty())
+                {
+                    insert_display_str.clear();
+                }
+                else if (path_objects_to_insert.size() == 1)
+                {
                     switch (_cmd_insert_type_toggle)
                     {
                     case 0: // Raw
-                    {
-                        std::string result = "";
-                        for (const std::weak_ptr<path_object>& po : filtered_path_objects)
-                        {
-                            if (!po.expired())
-                            {
-                                result += po.lock()->get_raw_path().string() + " ";
-                            }
-                        }
-                        return result;
-                    }
+                        insert_display_str = path_objects_to_insert.begin()->get()->get_raw_path().string();
                     case 1: // Edited
-                    {
-                        std::string result = "";
-                        for (const std::weak_ptr<path_object>& po : filtered_path_objects)
-                        {
-                            if (!po.expired())
-                            {
-                                result += po.lock()->get_edited_path().string() + " ";
-                            }
-                        }
-                        return result;
-                    }
+                        insert_display_str = path_objects_to_insert.begin()->get()->get_edited_path().string();
                     default:
-                        return "";
+                        break;
                     }
                 }
-                default:
-                    return "";
+                else
+                {
+                    insert_display_str = "{ " + display_str_abbv + " }";
                 }
-            }();
+            };
+
+            std::string insert_str, insert_display_str;
+            get_insert_str(insert_str, insert_display_str);
 
             _cmd_full = _cmd_front + insert_str + _cmd_back;
-
-            switch (_cmd_insert_filter_toggle)
-            {
-            case 0: // None
-                _cmd_display = _cmd_full;
-                break;
-            case 1: // Selected
-                _cmd_display = _cmd_full;
-                break;
-            case 2: // All
-                _cmd_display = _cmd_front + "{All}" + _cmd_back;
-                break;
-            case 3: // Filtered
-                _cmd_display = _cmd_front + "{All Filtered}" + _cmd_back;
-                break;
-            default:
-                _cmd_display = _cmd_full;
-                break;
-            }
+            _cmd_display = _cmd_front + insert_display_str + _cmd_back;
 
             return text(_cmd_display);
         });
@@ -163,7 +177,8 @@ Component edit_cmd::build_widget()
         },
         ButtonOption::Ascii());
 
-    return Container::Vertical({front_cmd, insert_filter_toggle, insert_type_toggle, back_cmd, Renderer([]() { return separator(); }),
+    return Container::Vertical({front_cmd, insert_filter_toggle, insert_dirty_toggle, insert_type_toggle, back_cmd,
+                                Renderer([]() { return separator(); }),
                                 Container::Horizontal({cmd | xflex, run_button})}) |
            borderLight | xflex;
 }

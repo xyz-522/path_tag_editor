@@ -27,6 +27,7 @@ public:
 protected:
     std::string _cmd_front;
     int _cmd_insert_filter_toggle;
+    int _cmd_insert_dirty_toggle;
     int _cmd_insert_type_toggle;
     std::string _cmd_back;
 

@@ -10,7 +10,7 @@ namespace path_tag_editor
 
 edit_file::edit_file()
     : _path_input_str()
-    , _regex_input_string()
+    , _regex_input_string("\"")
     , _replacement_string()
     , _regex_case_sensitive(false)
 {
