@@ -1224,7 +1224,7 @@ void path_tag_editor_tui::start_tui()
     Component files_tab = [this]()
     {
         InputOption files_input_option = InputOption::Default();
-        files_input_option.placeholder = "Enter path here to add";
+        files_input_option.placeholder = "Enter path here to add, one per line";
 
         Component files_input =
             Input(&_files_tab__path_input_str, "Enter path here to add, one per line", files_input_option);

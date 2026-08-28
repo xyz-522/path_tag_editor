@@ -6,6 +6,9 @@
 #include "edit_panel/edit_flow/edit_buttons.h"
 #include "edit_panel/edit_flow/edit_cmd.h"
 #include "edit_panel/edit_flow/edit_cmd_auto_run.h"
+#include "edit_file.h"
+
+#include <memory>
 
 namespace path_tag_editor
 {
@@ -27,6 +30,7 @@ protected:
     std::shared_ptr<edit_buttons> _edit_buttons;
     std::shared_ptr<edit_cmd> _edit_cmd;
     std::shared_ptr<edit_cmd_auto_run> _edit_cmd_auto_run;
+    std::shared_ptr<edit_file> _edit_file;
 };
 
 } // namespace path_tag_editor
