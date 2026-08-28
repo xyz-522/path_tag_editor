@@ -31,6 +31,11 @@ protected:
     std::shared_ptr<edit_cmd> _edit_cmd;
     std::shared_ptr<edit_cmd_auto_run> _edit_cmd_auto_run;
     std::shared_ptr<edit_file> _edit_file;
+
+protected:
+    bool _edit_flow_hovered;
+    float _edit_flow_scroll_speed;
+    float _edit_flow_focus_pos_relative;
 };
 
 } // namespace path_tag_editor

@@ -1,8 +1,8 @@
-[-] optimized widget 
+[x] optimized widget 
     - [x] add file operation to edit flow 
-    - add scroll to edit flow 
+    - [x] add scroll to edit flow 
 [x] clear tags button 
 custom delimiter 
-optimize cmd options 
+[x] optimize cmd options 
 [x] advanced command line 
 utility tools 
