@@ -141,7 +141,7 @@ Component edit_file::build_widget()
 
     // ==============
 
-    Component file_path_editor = Container::Vertical({files_input, remove_all_button});
+    Component file_path_editor = Container::Vertical({files_input, clear_input_button});
 
     Component regex_editor = Container::Vertical(
         {regex_case_sensitive_checkbox, Container::Horizontal({regex_input, regex_clear_button}) | xflex,
