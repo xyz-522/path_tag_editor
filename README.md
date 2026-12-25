@@ -109,3 +109,5 @@ There is currently no automated test suite. Changes that affect filename parsing
 ## License
 
 This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+The bundled [FTXUI](https://github.com/ArthurSonzogni/FTXUI) library is licensed under the MIT License. See the [FTXUI repository](https://github.com/ArthurSonzogni/FTXUI), its [LICENSE file](https://github.com/ArthurSonzogni/FTXUI/blob/main/LICENSE), or the copy included at [tui/public/ftxui/FTXUI-MIT-LICENSE.txt](tui/public/ftxui/FTXUI-MIT-LICENSE.txt).

@@ -109,3 +109,5 @@ xmake build
 ## 许可证
 
 本项目采用 GNU General Public License v3.0。详见 [LICENSE](LICENSE)。
+
+仓库中包含的 [FTXUI](https://github.com/ArthurSonzogni/FTXUI) 库采用 MIT 许可证。请参阅 [FTXUI 仓库](https://github.com/ArthurSonzogni/FTXUI)、其 [LICENSE 文件](https://github.com/ArthurSonzogni/FTXUI/blob/main/LICENSE)，或仓库内的许可证副本 [tui/public/ftxui/FTXUI-MIT-LICENSE.txt](tui/public/ftxui/FTXUI-MIT-LICENSE.txt)。
